@@ -112,7 +112,7 @@ function CategoryStrip({ onOpen }) {
       CATEGORIES.map(c => {
         const m = CAT_META[c.cat];
         return React.createElement('a', {
-          key: c.key, href: '#', onClick: (e) => { e.preventDefault(); onOpen(); },
+          key: c.key, href: c.key === 'flower' ? 'Flower Category.html' : '#', onClick: (e) => { if (c.key === 'flower') return; e.preventDefault(); onOpen(); },
           style: { ...card, display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', color: 'var(--forest)', transition: 'border-color 160ms, box-shadow 200ms' }, className: 'cat-tile',
           onMouseEnter: (e) => { e.currentTarget.style.borderColor = 'var(--forest)'; e.currentTarget.style.boxShadow = 'var(--shadow-sm)'; },
           onMouseLeave: (e) => { e.currentTarget.style.borderColor = 'var(--ivory-300)'; e.currentTarget.style.boxShadow = 'none'; },
