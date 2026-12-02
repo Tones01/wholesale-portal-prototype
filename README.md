@@ -12,7 +12,8 @@ An interactive prototype of a B2B wholesale ordering portal for a Western Canadi
 - **Category page (Flower):** filterable catalogue with case pricing, retailer-specific pricing and stock levels.
 - **Product detail:** order by store in one grid, so a buyer with three locations can split cases across them in a single step.
 - **Account:** balances, invoices, credit limits, delivery planner and notices (recalls, past-due invoices, schedule changes), viewable per store or combined.
-- **Store switcher:** one buyer manages several store locations from a single account.
+- **Store picker:** one buyer manages several store locations from a single account and ticks which stores they're ordering for. Each product shows one quantity box per ticked store.
+- **Message your rep:** a chat button on every buyer page with call, text and email shortcuts. Each message carries the page it was sent from, so the rep has context.
 
 **Back office**
 - **Orders:** every portal order goes straight into the ERP (Microsoft D365) as a sales order, one per store. The back office tracks each one from received to picking, shipped and invoiced, and pulls out the few that need a person: a short-shipped line, a failed sync or a credit hold.

@@ -232,14 +232,14 @@ function QtyCell({ id, label, value, onSet, inCart }) {
 function ProductCardV2({ p, density }) {
   const m = React.useMemo(() => cardModel(p), [p]);
   const [lines] = useSharedLines();
-  const [store] = useOfStore();
+  const [picked] = useOfStores();
   const startIdx = Math.max(0, m.vs.findIndex(v => v.size === LAST_SIZE[p.name]));
   const [vi, setVi] = useState(startIdx);
   const [hover, setHover] = useState(false);
   const [note, setNote] = useState('');
   const [said, setSaid] = useState('');
   const v = m.vs[vi] || m.vs[0];
-  const stores = store ? OF_STORES.filter(st => st.id === store) : OF_STORES;
+  const stores = OF_STORES.filter(st => picked.includes(st.id));
   const q = (vv, st) => { const l = lines.find(x => x.p.key === cellKey(m, vv, st)); return l ? l.qty : 0; };
   const sizeTotal = vv => OF_STORES.reduce((t, st) => t + q(vv, st), 0);
   const tagTone = { New: 'sage', Restock: 'dusty', Sale: 'ochre', Low: 'neutral' };
@@ -255,13 +255,15 @@ function ProductCardV2({ p, density }) {
     ofCartSetQty(lineFor(st), val);
     setSaid(val ? val + (val === 1 ? ' case' : ' cases') + ' of ' + p.name + ' ' + v.size + ' for ' + st.name + ' in your cart' : p.name + ' ' + v.size + ' removed for ' + st.name);
   }
-  const firstFilled = OF_STORES.find(st => q(v, st) > 0);
-  const canCopy = !store && firstFilled && OF_STORES.some(st => q(v, st) !== q(v, firstFilled));
+  const firstFilled = stores.find(st => q(v, st) > 0);
+  const canCopy = stores.length > 1 && firstFilled && stores.some(st => q(v, st) !== q(v, firstFilled));
+  const allPicked = stores.length === OF_STORES.length;
   function copyAll() {
-    const want = q(v, firstFilled), per = Math.min(want, Math.floor(v.stock / OF_STORES.length));
+    const elsewhere = OF_STORES.reduce((t, st) => t + (stores.includes(st) ? 0 : q(v, st)), 0);
+    const want = q(v, firstFilled), per = Math.min(want, Math.floor(Math.max(0, v.stock - elsewhere) / stores.length));
     if (per < want) flash('Only ' + v.stock + ' cases left, so each store gets ' + per);
-    OF_STORES.forEach(st => ofCartSetQty(lineFor(st), per));
-    setSaid(per + ' cases of ' + p.name + ' ' + v.size + ' for every store');
+    stores.forEach(st => ofCartSetQty(lineFor(st), per));
+    setSaid(per + ' cases of ' + p.name + ' ' + v.size + ' for ' + (allPicked ? 'every store' : stores.map(st => st.name).join(' and ')));
   }
   const fid = 'oc-' + m.id + '-' + slugify(v.size);
   return React.createElement('div', {
@@ -301,23 +303,27 @@ function ProductCardV2({ p, density }) {
         stores.map(st => React.createElement(QtyCell, { key: st.id, id: fid + '-' + st.id, label: stores.length === 1 ? 'Cases for ' + st.name : st.name, value: q(v, st), inCart: q(v, st) > 0, onSet: n => setCell(st, n) }))),
       (note || canCopy) && React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, minHeight: 22 } },
         note ? React.createElement('span', { role: 'status', style: { fontSize: 12, color: 'var(--ochre-600)', fontWeight: 500 } }, note) : React.createElement('span'),
-        canCopy && React.createElement('button', { type: 'button', className: 'oc-copy', onClick: copyAll }, 'Copy ' + firstFilled.name + ' to all stores')),
+        canCopy && React.createElement('button', { type: 'button', className: 'oc-copy', onClick: copyAll }, 'Copy ' + firstFilled.name + ' to ' + (allPicked ? 'all stores' : stores.length === 2 ? stores.find(st => st !== firstFilled).name : 'the others'))),
       React.createElement('span', { className: 'oc-sr', 'aria-live': 'polite' }, said),
     ),
   );
 }
 
 function OrderingFor() {
-  const [store, setStore] = useOfStore();
-  const opts = [[null, 'All stores']].concat(OF_STORES.map(st => [st.id, st.name]));
+  const [ids, setIds] = useOfStores();
+  const all = ids.length === OF_STORES.length;
+  const chip = (on, label, onClick, extra) => React.createElement('button', { key: label, type: 'button', 'aria-pressed': on, onClick, ...extra,
+    style: { display: 'inline-flex', alignItems: 'center', gap: 7, height: 34, padding: '0 13px', borderRadius: 999, cursor: extra && extra.disabled ? 'default' : 'pointer', font: 'inherit', fontSize: 13.5, fontWeight: 600, border: '1.5px solid ' + (on ? 'var(--forest)' : 'var(--ivory-300)'), background: on ? 'var(--forest)' : 'var(--white)', color: on ? 'var(--ivory)' : 'var(--forest)', whiteSpace: 'nowrap' } },
+    on && React.createElement(Lu, { name: 'check', size: 14, stroke: 2.6 }), label);
   return React.createElement('section', { style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px 28px' } },
     React.createElement('div', { className: 'of-ofor', style: { display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: '14px 18px', border: '1px solid var(--ivory-300)', borderRadius: 'var(--radius-md)', background: 'var(--ivory)' } },
       React.createElement('span', { style: { fontSize: 13.5, fontWeight: 600, color: 'var(--forest)' } }, 'Ordering for'),
-      React.createElement('div', { role: 'radiogroup', 'aria-label': 'Ordering for', className: 'of-ofor-seg', style: { display: 'inline-flex', gap: 2, padding: 3, borderRadius: 8, background: 'var(--ivory-200)' } },
-        opts.map(([id, name]) => { const on = store === id;
-          return React.createElement('button', { key: name, type: 'button', role: 'radio', 'aria-checked': on, onClick: () => setStore(id), style: { height: 32, padding: '0 14px', border: 'none', borderRadius: 6, cursor: 'pointer', font: 'inherit', fontSize: 13.5, fontWeight: on ? 600 : 500, background: on ? 'var(--white)' : 'transparent', color: 'var(--forest)', boxShadow: on ? '0 1px 2px rgba(13,33,27,0.12)' : 'none' } }, name); })),
+      React.createElement('div', { role: 'group', 'aria-label': 'Stores you are ordering for', className: 'of-ofor-seg', style: { display: 'inline-flex', gap: 6, flexWrap: 'wrap' } },
+        OF_STORES.map(st => { const on = ids.includes(st.id), last = on && ids.length === 1;
+          return chip(on, st.name, () => setIds(on ? ids.filter(x => x !== st.id) : ids.concat(st.id)), { disabled: last, title: last ? 'Keep at least one store ticked' : st.city + ', SK' }); }),
+        !all && React.createElement('button', { type: 'button', className: 'oc-copy', onClick: () => setIds(OF_STORES.map(st => st.id)), style: { marginLeft: 4 } }, 'Select all')),
       React.createElement('span', { style: { fontSize: 13, color: 'var(--text-muted)', flex: '1 1 260px' } },
-        store ? 'Every product shows one box for this store.' : 'Every product shows a box per store.', ' Type a case count and it goes straight to your cart. Tab moves to the next box.')));
+        ids.length === 1 ? 'Every product shows one box for this store.' : 'Every product shows a box for each ticked store.', ' Type a case count and it goes straight to your cart.')));
 }
 
 function Rail({ id, eyebrow, title, count, items, cols, density }) {

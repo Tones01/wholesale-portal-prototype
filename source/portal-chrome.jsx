@@ -16,19 +16,45 @@ const OF_STORES = [
   { id:'s2', name:'Stonebridge', city:'Saskatoon' },
   { id:'s3', name:'Cathedral', city:'Regina' },
 ];
-function ofGetStore() { try { return localStorage.getItem('of-store') || null; } catch (e) { return null; } }
-function ofSetStore(id) {
-  try { id ? localStorage.setItem('of-store', id) : localStorage.removeItem('of-store'); } catch (e) {}
-  window.dispatchEvent(new CustomEvent('of-store-change', { detail: id }));
+// Which stores the buyer is ordering for: any mix of their stores (all by default).
+function ofGetStores() {
+  const all = OF_STORES.map(s => s.id);
+  try {
+    const v = JSON.parse(localStorage.getItem('of-stores') || 'null');
+    if (Array.isArray(v)) { const ok = all.filter(id => v.includes(id)); if (ok.length) return ok; }
+    const one = localStorage.getItem('of-store'); if (one && all.includes(one)) return [one];
+  } catch (e) {}
+  return all;
 }
-function useOfStore() {
-  const [store, setS] = React.useState(ofGetStore);
+function ofSetStores(ids) {
+  const all = OF_STORES.map(s => s.id);
+  const next = all.filter(id => (ids || []).includes(id));
+  if (!next.length) return;
+  const one = next.length === 1 ? next[0] : null;
+  try { localStorage.setItem('of-stores', JSON.stringify(next)); one ? localStorage.setItem('of-store', one) : localStorage.removeItem('of-store'); } catch (e) {}
+  window.dispatchEvent(new CustomEvent('of-store-change', { detail: one }));
+}
+// Single-store view (null when more than one store is ticked), kept for pages that show one store or a rollup.
+function ofGetStore() { const v = ofGetStores(); return v.length === 1 ? v[0] : null; }
+function ofSetStore(id) { ofSetStores(id ? [id] : OF_STORES.map(s => s.id)); }
+function useOfStores() {
+  const [ids, setIds] = React.useState(ofGetStores);
   React.useEffect(() => {
-    const h = e => setS(e.detail || null);
+    const h = () => setIds(ofGetStores());
     window.addEventListener('of-store-change', h);
     return () => window.removeEventListener('of-store-change', h);
   }, []);
-  return [store, ofSetStore];
+  return [ids, ofSetStores];
+}
+function useOfStore() {
+  const [ids] = useOfStores();
+  return [ids.length === 1 ? ids[0] : null, ofSetStore];
+}
+function ofStoresLabel(ids) {
+  if (ids.length === OF_STORES.length) return 'All stores (' + OF_STORES.length + ')';
+  const picked = OF_STORES.filter(s => ids.includes(s.id));
+  if (picked.length === 1) return picked[0].name + ' \u00b7 ' + picked[0].city + ', SK';
+  return picked.map(s => s.name).join(' + ');
 }
 /* ============ Shared cart (one cart across every page, saved in this browser) ============ */
 const OF_CART_KEY = 'of-cart-v1';
@@ -93,7 +119,7 @@ function InCartPill({ id, detail, style }) {
 }
 
 function TopBar() {
-  const [store, setStore] = useOfStore();
+  const [ids, setIds] = useOfStores();
   const [open, setOpen] = React.useState(false);
   const ref = React.useRef(null);
   React.useEffect(() => {
@@ -102,15 +128,19 @@ function TopBar() {
     document.addEventListener('mousedown', h);
     return () => document.removeEventListener('mousedown', h);
   }, [open]);
-  const cur = OF_STORES.find(x => x.id === store);
-  const label = cur ? cur.name + ' · ' + cur.city + ', SK' : 'All stores (' + OF_STORES.length + ')';
-  const opt = (id, title, sub) => React.createElement('button', {
-      key: title, type: 'button', onClick: () => { setStore(id); setOpen(false); },
-      style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, width: '100%', padding: '9px 12px', border: 'none', borderRadius: 6, background: store === id ? 'var(--ivory)' : 'transparent', cursor: 'pointer', textAlign: 'left', font: 'inherit', fontSize: 13.5, color: 'var(--text-body)' } },
-    React.createElement('span', null,
-      React.createElement('span', { style: { display: 'block', fontWeight: 600, color: 'var(--forest)' } }, title),
-      React.createElement('span', { style: { display: 'block', fontSize: 12, color: 'var(--text-muted)' } }, sub)),
-    store === id ? React.createElement(Lu, { name: 'check', size: 15, style: { color: 'var(--forest)' } }) : null);
+  const label = ofStoresLabel(ids);
+  const allOn = ids.length === OF_STORES.length;
+  const toggle = id => setIds(ids.includes(id) ? ids.filter(x => x !== id) : ids.concat(id));
+  const box = on => React.createElement('span', { 'aria-hidden': true, style: { width: 18, height: 18, flex: 'none', borderRadius: 4, border: '1.5px solid ' + (on ? 'var(--forest)' : 'var(--ivory-300)'), background: on ? 'var(--forest)' : 'var(--white)', color: 'var(--ivory)', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, on ? React.createElement(Lu, { name: 'check', size: 12, stroke: 3 }) : null);
+  const opt = (id, title, sub) => { const on = id ? ids.includes(id) : allOn; const last = id && on && ids.length === 1;
+    return React.createElement('button', {
+      key: title, type: 'button', role: 'menuitemcheckbox', 'aria-checked': on, disabled: !!last, title: last ? 'Keep at least one store ticked' : undefined,
+      onClick: () => id ? toggle(id) : setIds(OF_STORES.map(x => x.id)),
+      style: { display: 'flex', alignItems: 'center', gap: 11, width: '100%', padding: '9px 12px', border: 'none', borderRadius: 6, background: on ? 'var(--ivory)' : 'transparent', cursor: last ? 'default' : 'pointer', textAlign: 'left', font: 'inherit', fontSize: 13.5, color: 'var(--text-body)' } },
+      box(on),
+      React.createElement('span', null,
+        React.createElement('span', { style: { display: 'block', fontWeight: 600, color: 'var(--forest)' } }, title),
+        React.createElement('span', { style: { display: 'block', fontSize: 12, color: 'var(--text-muted)' } }, sub))); };
   return React.createElement('div', { style: { borderBottom: '1px solid var(--ivory-200)', background: 'var(--white)', position: 'relative', zIndex: 50 } },
     React.createElement('div', { className: 'of-top', style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px', minHeight: 38, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, fontSize: 12.5, color: 'var(--text-muted)' } },
       React.createElement('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 7 } },
@@ -118,14 +148,13 @@ function TopBar() {
         React.createElement('span', { className: 'of-top-org' }, 'Prairie Rose Cannabis · '), React.createElement('strong', { style: { fontWeight: 600, color: 'var(--text-body)' } }, label)),
       React.createElement('div', { style: { display: 'flex', gap: 22, alignItems: 'center' } },
         React.createElement('span', { ref, style: { position: 'relative' } },
-          React.createElement('a', { href: '#', onClick: e => { e.preventDefault(); setOpen(o => !o); }, 'aria-haspopup': 'menu', 'aria-expanded': open }, 'Switch store ▾'),
+          React.createElement('a', { href: '#', onClick: e => { e.preventDefault(); setOpen(o => !o); }, 'aria-haspopup': 'menu', 'aria-expanded': open }, 'Choose stores ▾'),
           open ? React.createElement('div', { role: 'menu', style: { position: 'absolute', right: 0, top: 'calc(100% + 10px)', width: 250, padding: 6, background: 'var(--white)', border: '1px solid var(--ivory-200)', borderRadius: 10, boxShadow: 'var(--shadow-md, 0 8px 24px rgba(0,0,0,.12))' } },
-            React.createElement('div', { style: { padding: '6px 12px 8px', fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-muted)' } }, 'Your stores'),
-            opt(null, 'All stores', 'Combined view for the buyer account'),
+            React.createElement('div', { style: { padding: '6px 12px 8px', fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-muted)' } }, 'Ordering for'),
+            opt(null, 'All stores', 'One box per store on every product'),
             OF_STORES.map(x => opt(x.id, x.name, x.city + ', SK')),
             React.createElement('a', { href: 'Account.html#overview', style: { display: 'block', padding: '9px 12px 6px', marginTop: 4, borderTop: '1px solid var(--ivory-200)', fontSize: 13 } }, 'Manage stores & balances →')) : null),
-        React.createElement('a', { href: '#', className: 'of-top-extra' }, 'Talk to your rep'),
-        React.createElement('a', { href: '#', className: 'of-top-extra' }, 'Help'),
+        React.createElement('a', { href: '#', className: 'of-top-extra', onClick: e => { e.preventDefault(); window.dispatchEvent(new CustomEvent('of-contact-open')); } }, 'Message your rep'),
       ),
     ),
   );
@@ -326,4 +355,104 @@ function Footer() {
   );
 }
 
-Object.assign(window, { CATEGORIES, InCartPill, OF_STORES, ofGetStore, ofSetStore, useOfStore, useSharedLines, ofCartSetQty, ofCartQty, ofCartGet, ofSubmitOrders, TopBar, Header, MegaMenu, CartDrawer, Footer });
+Object.assign(window, { CATEGORIES, InCartPill, OF_STORES, ofGetStore, ofSetStore, useOfStore, ofGetStores, ofSetStores, useOfStores, ofStoresLabel, useSharedLines, ofCartSetQty, ofCartQty, ofCartGet, ofSubmitOrders, TopBar, Header, MegaMenu, CartDrawer, Footer });
+
+/* ============ Contact: message your rep, or call, text or email ============ */
+const OF_CHAT_KEY = 'of-chat-v1';
+const OF_REP = { name: 'Jordan Reyes', role: 'Your sales rep', initials: 'JR', phone: '+13065550142', phoneLabel: '306-555-0142', email: 'jordan.reyes@example.com' };
+const OF_TOPICS = [
+  ['order', 'Where is my order?', 'I’m checking on that now. I’ll reply here with where it is and when it lands.'],
+  ['product', 'Question about a product', 'Good question. I’ll check with the producer and get back to you here.'],
+  ['deal', 'Pricing or a deal', 'Happy to help. Tell me the product and how many stores and I’ll see what I can do.'],
+  ['change', 'Change an order', 'Got it. If it hasn’t been picked yet I can change it. Which order and what needs to change?'],
+  ['billing', 'Account or billing', 'I’ll loop in our accounts team and reply here.'],
+];
+function ofWorkHours() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Regina', weekday: 'short', hour: 'numeric', hour12: false }).formatToParts(new Date());
+    const wd = (parts.find(x => x.type === 'weekday') || {}).value, hr = Number((parts.find(x => x.type === 'hour') || {}).value);
+    return !['Sat', 'Sun'].includes(wd) && hr >= 8 && hr < 17;
+  } catch (e) { return true; }
+}
+function ofPageContext() {
+  const p = location.pathname.replace(/\.html$/, '').toLowerCase();
+  if (/product/.test(p)) {
+    const id = new URLSearchParams(location.search).get('id') || 'f13';
+    const f = (window.FLOWER_SEED || []).find(x => x.id === id);
+    return 'Product · ' + (f ? f.name : 'detail page');
+  }
+  if (/flower/.test(p)) return 'Flower category';
+  if (/account/.test(p)) return 'Account';
+  return 'Home';
+}
+function ContactWidget() {
+  const [open, setOpen] = React.useState(false);
+  const [msgs, setMsgs] = React.useState(() => { try { const v = JSON.parse(localStorage.getItem(OF_CHAT_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } });
+  const [text, setText] = React.useState('');
+  const [typing, setTyping] = React.useState(false);
+  const inRef = React.useRef(null), endRef = React.useRef(null);
+  const online = ofWorkHours();
+  React.useEffect(() => { const h = () => setOpen(true); window.addEventListener('of-contact-open', h); return () => window.removeEventListener('of-contact-open', h); }, []);
+  React.useEffect(() => { try { localStorage.setItem(OF_CHAT_KEY, JSON.stringify(msgs.slice(-40))); } catch (e) {} }, [msgs]);
+  React.useEffect(() => { document.body.classList.toggle('of-chat-open', open); if (open) { setTimeout(() => inRef.current && inRef.current.focus(), 60); } }, [open]);
+  React.useEffect(() => { endRef.current && endRef.current.scrollIntoView({ block: 'end' }); }, [msgs, typing, open]);
+  React.useEffect(() => { if (!open) return; const k = e => { if (e.key === 'Escape') setOpen(false); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [open]);
+  const time = () => new Date().toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' });
+  function send(body, topic) {
+    body = (body || '').trim(); if (!body) return;
+    const first = !msgs.some(m => m.from === 'me');
+    setMsgs(m => m.concat({ from: 'me', body, at: time(), ctx: first ? ofPageContext() : null }));
+    setText(''); setTyping(true);
+    const t = OF_TOPICS.find(x => x[0] === topic);
+    const reply = !online ? 'Thanks for the message. We’re offline right now, so I’ll reply here first thing tomorrow from 8 am.'
+      : (t ? t[2] : 'Thanks, got it. I’ll get back to you here shortly.');
+    setTimeout(() => { setTyping(false); setMsgs(m => m.concat({ from: 'rep', body: reply, at: time() })); }, 1300);
+  }
+  const ink = 'var(--forest)', line = 'var(--ivory-300)';
+  const contactBtn = (href, icon, label) => <a href={href} style={{ flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 36, border: '1px solid ' + line, borderRadius: 8, fontSize: 13, fontWeight: 600, color: ink, background: 'var(--white)' }}><Lu name={icon} size={15} />{label}</a>;
+  return <React.Fragment>
+    {!open && <button type="button" className="of-chat-fab" onClick={() => setOpen(true)} aria-label="Message your rep"
+      style={{ position: 'fixed', right: 20, bottom: 20, zIndex: 45, display: 'inline-flex', alignItems: 'center', gap: 9, height: 48, padding: '0 18px 0 14px', border: 'none', borderRadius: 999, background: ink, color: 'var(--ivory)', font: 'inherit', fontSize: 14.5, fontWeight: 600, cursor: 'pointer', boxShadow: '0 10px 28px rgba(13,33,27,.28)' }}>
+      <span style={{ position: 'relative', display: 'inline-flex' }}><Lu name="chat" size={20} /><span style={{ position: 'absolute', right: -2, top: -2, width: 9, height: 9, borderRadius: '50%', background: online ? '#4CC27A' : '#9AA39E', border: '2px solid var(--forest)' }}></span></span>
+      <span className="of-chat-fab-l">Message your rep</span>
+    </button>}
+    {open && <div role="dialog" aria-label="Message your rep" className="of-chat"
+      style={{ position: 'fixed', right: 20, bottom: 20, zIndex: 45, width: 380, height: 'min(600px, calc(100vh - 120px))', display: 'flex', flexDirection: 'column', background: 'var(--white)', border: '1px solid ' + line, borderRadius: 16, boxShadow: '0 24px 60px rgba(13,33,27,.24)', overflow: 'hidden', fontFamily: 'var(--font-sans)' }}>
+      <div style={{ background: ink, color: 'var(--ivory)', padding: '16px 18px', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <span style={{ width: 40, height: 40, borderRadius: '50%', background: 'var(--sage-200)', color: ink, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 14, flex: 'none' }}>{OF_REP.initials}</span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{OF_REP.name}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--ivory-70)' }}><span style={{ width: 7, height: 7, borderRadius: '50%', background: online ? '#4CC27A' : '#9AA39E' }}></span>{online ? 'Online · usually replies in 15 min' : 'Offline · back Mon–Fri, 8 am'}</span>
+        </span>
+        <button type="button" onClick={() => setOpen(false)} aria-label="Close" style={{ border: 'none', background: 'transparent', color: 'var(--ivory)', cursor: 'pointer', padding: 4 }}><Lu name="x" size={20} /></button>
+      </div>
+      <div style={{ display: 'flex', gap: 8, padding: '12px 14px', borderBottom: '1px solid var(--ivory-200)', background: 'var(--ivory)' }}>
+        {contactBtn('tel:' + OF_REP.phone, 'phone', 'Call')}{contactBtn('sms:' + OF_REP.phone, 'chat', 'Text')}{contactBtn('mailto:' + OF_REP.email, 'mail', 'Email')}
+      </div>
+      <div style={{ flex: 1, overflowY: 'auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }} aria-live="polite">
+        <div style={{ alignSelf: 'flex-start', maxWidth: '86%', background: 'var(--ivory-200)', color: 'var(--text-body)', borderRadius: '14px 14px 14px 4px', padding: '10px 13px', fontSize: 14, lineHeight: 1.45 }}>Hi, it’s Jordan. What can I help with? Pick a topic or type a message.</div>
+        {!msgs.length && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {OF_TOPICS.map(t => <button key={t[0]} type="button" onClick={() => send(t[1], t[0])} style={{ height: 32, padding: '0 12px', borderRadius: 999, border: '1px solid ' + line, background: 'var(--white)', color: ink, font: 'inherit', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{t[1]}</button>)}
+        </div>}
+        {msgs.map((m, i) => { const me = m.from === 'me';
+          return <div key={i} style={{ alignSelf: me ? 'flex-end' : 'flex-start', maxWidth: '86%', display: 'flex', flexDirection: 'column', alignItems: me ? 'flex-end' : 'flex-start', gap: 3 }}>
+            <div style={{ background: me ? ink : 'var(--ivory-200)', color: me ? 'var(--ivory)' : 'var(--text-body)', borderRadius: me ? '14px 14px 4px 14px' : '14px 14px 14px 4px', padding: '10px 13px', fontSize: 14, lineHeight: 1.45 }}>{m.body}</div>
+            <span style={{ fontSize: 11.5, color: 'var(--text-caption)' }}>{m.at}{m.ctx ? ' · sent from ' + m.ctx : ''}</span>
+          </div>; })}
+        {typing && <div style={{ alignSelf: 'flex-start', background: 'var(--ivory-200)', borderRadius: 14, padding: '10px 13px', fontSize: 13, color: 'var(--text-muted)' }}>Jordan is typing…</div>}
+        <div ref={endRef}></div>
+      </div>
+      <form onSubmit={e => { e.preventDefault(); send(text); }} style={{ display: 'flex', gap: 8, padding: 12, borderTop: '1px solid var(--ivory-200)' }}>
+        <input ref={inRef} value={text} onChange={e => setText(e.target.value)} placeholder="Type a message" aria-label="Message"
+          style={{ flex: 1, minWidth: 0, height: 42, padding: '0 14px', border: '1px solid ' + line, borderRadius: 999, font: 'inherit', fontSize: 14.5, color: ink, outline: 'none' }} />
+        <button type="submit" aria-label="Send" disabled={!text.trim()} style={{ width: 42, height: 42, flex: 'none', border: 'none', borderRadius: '50%', background: ink, color: 'var(--ivory)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: text.trim() ? 'pointer' : 'default', opacity: text.trim() ? 1 : 0.45 }}><Lu name="send" size={17} /></button>
+      </form>
+      {msgs.length > 0 && <button type="button" onClick={() => setMsgs([])} style={{ border: 'none', background: 'transparent', color: 'var(--text-muted)', font: 'inherit', fontSize: 12, padding: '0 0 10px', cursor: 'pointer' }}>Start a new conversation</button>}
+    </div>}
+  </React.Fragment>;
+}
+(function () {
+  if (document.getElementById('of-contact-root')) return;
+  const el = document.createElement('div'); el.id = 'of-contact-root'; document.body.appendChild(el);
+  ReactDOM.createRoot(el).render(React.createElement(ContactWidget));
+})();
