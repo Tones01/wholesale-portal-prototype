@@ -264,6 +264,7 @@ function ProductCardV2({ p, density }) {
     React.createElement('div', { style: { position: 'relative', width: compact ? 120 : 'auto', flex: 'none', borderRight: compact ? '1px solid var(--ivory-200)' : 'none' } },
       React.createElement('div', { style: { position: 'relative', aspectRatio: compact ? undefined : '4 / 3', height: compact ? '100%' : 'auto', minHeight: compact ? 170 : undefined } },
         React.createElement(ProductImage, { cat: p.cat, ratio: '4 / 3', height: '100%' })),
+      React.createElement(InCartPill, { id: m.id, style: { position: 'absolute', top: 10, left: 10 } }),
       p.tag && React.createElement('div', { style: { position: 'absolute', top: 10, right: 10 } }, React.createElement(OFds.Badge, { tone: tagTone[p.tag] || 'forest', variant: 'solid', style: { fontSize: 11 } }, p.tag))),
     React.createElement('div', { style: { padding: compact ? 14 : 16, display: 'flex', flexDirection: 'column', gap: 5, flex: 1, minWidth: 0 } },
       React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8 } },

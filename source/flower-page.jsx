@@ -72,6 +72,7 @@ function FlowerRow({ p, variants, editing, onPrice, qtys, setQty, inCart, last, 
           <a href={'Product Detail.html?id=' + p.id} onClick={e => e.stopPropagation()} style={{ fontSize:15.5, fontWeight:500, color:'var(--forest)', marginRight:2, textDecoration:hover ? 'underline' : 'none', textUnderlineOffset:3 }}>{p.name}</a>
           <Badge tone={TYPE_TONE[p.type]} variant="soft" style={{ fontSize:11, padding:'3px 8px' }}>{p.type}</Badge>
           {any && <Badge tone="ochre" variant="soft" style={{ fontSize:11, padding:'3px 8px' }}>Your price</Badge>}
+          <InCartPill id={p.id} style={{ height:22, fontSize:11.5 }} />
         </div>
         <div style={{ fontSize:12.5, color:'var(--text-muted)', fontVariantNumeric:'tabular-nums', textWrap:'pretty' }}>{p.producer} · THC {p.thc} · {vs.map(v => v.size).join(', ')}</div>
       </div>

@@ -77,6 +77,21 @@ function ofSubmitOrders(lines) {
   return orders;
 }
 
+// Green "In cart" badge: shows on any product the buyer already has in the cart, with cases per store on hover.
+function InCartPill({ id, detail, style }) {
+  const [lines] = useSharedLines();
+  const mine = lines.filter(l => l.p.key.indexOf(id + '|') === 0 && l.qty > 0);
+  if (!mine.length) return null;
+  const cs = mine.reduce((t, l) => t + l.qty, 0);
+  const per = OF_STORES.map(st => [st.name, mine.filter(l => l.p.store === st.id).reduce((t, l) => t + l.qty, 0)]).filter(x => x[1] > 0);
+  const tip = per.map(x => x[0] + ' ' + x[1]).join(' \u00b7 ');
+  const words = 'In cart \u00b7 ' + cs + ' cs' + (detail && per.length > 1 ? ' across ' + per.length + ' stores' : detail && per.length === 1 ? ' for ' + per[0][0] : '');
+  return React.createElement('span', { title: tip, 'aria-label': 'In your cart: ' + cs + ' cases. ' + tip,
+    style: { display: 'inline-flex', alignItems: 'center', gap: 5, height: 24, padding: '0 10px 0 7px', borderRadius: 999, background: 'var(--status-positive, #2F7A4D)', color: '#fff', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap', lineHeight: 1, boxShadow: '0 1px 2px rgba(13,33,27,0.18)', ...style } },
+    React.createElement('span', { 'aria-hidden': true, style: { width: 16, height: 16, borderRadius: '50%', background: 'rgba(255,255,255,0.22)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } }, React.createElement(Lu, { name: 'check', size: 11, stroke: 3 })),
+    words);
+}
+
 function TopBar() {
   const [store, setStore] = useOfStore();
   const [open, setOpen] = React.useState(false);
@@ -307,4 +322,4 @@ function Footer() {
   );
 }
 
-Object.assign(window, { CATEGORIES, OF_STORES, ofGetStore, ofSetStore, useOfStore, useSharedLines, ofCartSetQty, ofCartQty, ofCartGet, ofSubmitOrders, TopBar, Header, MegaMenu, CartDrawer, Footer });
+Object.assign(window, { CATEGORIES, InCartPill, OF_STORES, ofGetStore, ofSetStore, useOfStore, useSharedLines, ofCartSetQty, ofCartQty, ofCartGet, ofSubmitOrders, TopBar, Header, MegaMenu, CartDrawer, Footer });

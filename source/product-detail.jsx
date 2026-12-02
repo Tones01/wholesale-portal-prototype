@@ -84,7 +84,8 @@ function ProductDetail() {
           <div>
             <a href="#" className="of-eyebrow" style={{ color:'var(--text-muted)' }}>{p.producer}</a>
             <h1 style={{ fontFamily:'var(--font-sans)', fontWeight:300, fontSize:'clamp(34px,3.8vw,46px)', lineHeight:1.05, letterSpacing:'-0.02em', color:'var(--forest)', margin:'10px 0 14px', textWrap:'balance' }}>{p.name}</h1>
-            <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
+            <div style={{ display:'flex', flexWrap:'wrap', gap:6, alignItems:'center' }}>
+              <InCartPill id={p.id} detail />
               <OFD.Badge tone="forest" variant="soft">THC {p.thc}</OFD.Badge>
               <OFD.Badge tone="forest" variant="soft">CBD {p.cbd}</OFD.Badge>
               {pdHasYour(v) && <OFD.Badge tone="ochre" variant="soft">Your price</OFD.Badge>}
