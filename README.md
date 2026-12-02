@@ -23,6 +23,13 @@ An interactive prototype of a B2B wholesale ordering portal for a Western Canadi
 - **Retail accounts:** each retailer's stores, licences, terms, credit limits and pricing group; which buyers can order for which stores, with invites; and new account requests from the sign-in page, approved with pricing and credit set up front.
 - **Sale prices:** percent off with start and end dates and who funds it (supplier or Open Fields). Live, scheduled and ended sales show at a glance, and buyers see the sale badge, the crossed-out regular price and the end date everywhere.
 
+## Demo-ready
+
+- **Start here page** (`/start`) explains the problem, how the pieces fit together and the key decisions, and launches an 8-step guided tour. A bar at the bottom of each screen says what to try and where to go next.
+- **Reset demo data** in the Prototype screens menu puts everything back to the sample state.
+- **No dead ends:** menu links, quick filters, producers and rails open the Flower page pre-filtered (for example `/flower?tag=Craft` or `/flower?sale=1`). Anything outside the demo's scope shows a short note instead of doing nothing.
+- **No outside dependencies:** React and the fonts are self-hosted, so the demo runs even if a CDN is down.
+
 ## Design decisions
 
 - **Desktop first, phone friendly.** Wholesale buyers place large, multi-store orders at a desk, so the layout is designed for dense, scannable ordering on a laptop. On a phone, product rows swipe, the header stacks, and the size-by-store grid stacks so all three stores stay visible.

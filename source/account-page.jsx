@@ -123,7 +123,7 @@ function InvoiceTable({ rows, showStore, compact }) {
             <span style={{ fontSize:12.5, color:i.status === 'Overdue' ? 'var(--ochre-600)' : 'var(--text-caption)', fontWeight:i.status === 'Overdue' ? 600 : 400 }}>{acFmt(i.due)} · {dueText(i.due)}</span>
           </div>
           <span style={{ fontSize:15, fontWeight:600, color:'var(--forest)', fontVariantNumeric:'tabular-nums' }}>{flMoney(i.bal)}</span>
-          <a href="#" title="Download PDF" style={{ color:'var(--text-muted)' }}><AIc name="download" size={17} /></a>
+          <a href="#" data-demo="pdf" title="Download PDF" style={{ color:'var(--text-muted)' }}><AIc name="download" size={17} /></a>
         </div>
       : <div key={i.id} className={'ac-inv' + (showStore ? '' : ' ac-inv-nostore')}>
           <span style={{ display:'flex', flexDirection:'column', gap:2, minWidth:0 }}><span style={{ fontWeight:500, color:'var(--forest)' }}>{i.id}</span><span style={{ fontSize:12, color:'var(--text-caption)' }}>Order {i.order}</span></span>
@@ -133,7 +133,7 @@ function InvoiceTable({ rows, showStore, compact }) {
           <span style={{ textAlign:'right' }}>{flMoney(i.amount)}</span>
           <span style={{ textAlign:'right', fontWeight:i.bal ? 600 : 400, color:i.bal ? 'var(--forest)' : 'var(--text-caption)' }}>{i.bal ? flMoney(i.bal) : '—'}</span>
           <span><OFA.Badge tone={AC_STATUS_TONE[i.status]} variant={i.status === 'Overdue' ? 'solid' : 'soft'} style={{ fontSize:11.5, padding:'4px 9px' }}>{i.status}</OFA.Badge></span>
-          <a href="#" title="Download PDF" aria-label={`Download ${i.id} PDF`} style={{ display:'inline-flex', justifySelf:'end', color:'var(--text-muted)' }}><AIc name="download" size={17} /></a>
+          <a href="#" data-demo="pdf" title="Download PDF" aria-label={`Download ${i.id} PDF`} style={{ display:'inline-flex', justifySelf:'end', color:'var(--text-muted)' }}><AIc name="download" size={17} /></a>
         </div>)}
   </div>;
 }

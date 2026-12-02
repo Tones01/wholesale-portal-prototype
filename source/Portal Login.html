@@ -204,7 +204,7 @@ function FormCard({ accent, centered = false }) {
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
             <label htmlFor="of-input-password" style={{ fontFamily: 'var(--font-sans)', fontWeight: 500, fontSize: 13, color: 'var(--forest)' }}>Password</label>
-            <a href="#" style={{ fontSize: 13, color: 'var(--forest)' }}>Forgot password?</a>
+            <a href="#" data-demo="password" style={{ fontSize: 13, color: 'var(--forest)' }}>Forgot password?</a>
           </div>
           <div style={{ position: 'relative' }}>
             <Input id="of-input-password" type={showPw ? 'text' : 'password'} placeholder="At least 8 characters" autoComplete="current-password" style={{ paddingRight: 52 }} />

@@ -45,11 +45,11 @@ function FilterSidebar({ f, toggle, setF, counts, onHide }) {
     <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', paddingBottom:12 }}>
       <span style={{ fontWeight:600, fontSize:15, color:'var(--forest)' }}>Filters</span>
       <div style={{ display:'flex', alignItems:'center', gap:14 }}>
-        <button onClick={() => setF({ types:[], sizes:[], producers:[], tags:[], yourOnly:false })} style={{ border:'none', background:'none', padding:0, cursor:'pointer', fontFamily:'var(--font-sans)', fontSize:13, color:'var(--text-muted)', textDecoration:'underline', textUnderlineOffset:3 }}>Clear</button>
+        <button onClick={() => setF({ types:[], sizes:[], producers:[], tags:[], yourOnly:false, saleOnly:false })} style={{ border:'none', background:'none', padding:0, cursor:'pointer', fontFamily:'var(--font-sans)', fontSize:13, color:'var(--text-muted)', textDecoration:'underline', textUnderlineOffset:3 }}>Clear</button>
         <button onClick={onHide} title="Hide filters" style={{ width:30, height:30, border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-md)', background:'var(--white)', color:'var(--forest)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}><Lu name="x" size={15} /></button>
       </div>
     </div>
-    <FGroup title="Pricing" active={f.yourOnly ? 1 : 0}><FCheck label="Has your price" checked={f.yourOnly} onChange={() => setF({ ...f, yourOnly:!f.yourOnly })} count={counts.your} /></FGroup>
+    <FGroup title="Pricing" active={(f.yourOnly ? 1 : 0) + (f.saleOnly ? 1 : 0)}><FCheck label="On sale" checked={!!f.saleOnly} onChange={() => setF({ ...f, saleOnly:!f.saleOnly })} count={counts.sale} /><FCheck label="Has your price" checked={f.yourOnly} onChange={() => setF({ ...f, yourOnly:!f.yourOnly })} count={counts.your} /></FGroup>
     <FGroup title="Strain type" active={f.types.length}>{grp('types', FL_TYPES)}</FGroup>
     <FGroup title="Format" active={f.sizes.length}>{grp('sizes', FL_SIZES)}</FGroup>
     <FGroup title="Tags" active={f.tags.length} defaultOpen={false}>{grp('tags', FL_TAGS)}</FGroup>
@@ -99,9 +99,11 @@ function FlowerRow({ p, variants, editing, onPrice, qtys, setQty, inCart, last, 
 /* ------------------------------ app ------------------------------ */
 function FlowerPage() {
   const [products, setProducts] = useState(FLOWER_SEED);
-  const [f, setF] = useState({ types:[], sizes:[], producers:[], tags:[], yourOnly:false });
-  const [query, setQuery] = useState('');
-  const [sort, setSort] = useState('featured');
+  // Filters can arrive in the link (from the menu, home page or a producer), e.g. ?tag=Craft or ?producer=North 40 Farms
+  const qp = useMemo(() => new URLSearchParams(location.search), []);
+  const [f, setF] = useState(() => ({ types:qp.getAll('type'), sizes:qp.getAll('size'), producers:qp.getAll('producer'), tags:qp.getAll('tag'), yourOnly:qp.get('your') === '1', saleOnly:qp.get('sale') === '1' }));
+  const [query, setQuery] = useState(qp.get('q') || '');
+  const [sort, setSort] = useState(qp.get('sort') || 'featured');
   const [editing, setEditing] = useState(false);
   const [showFilters, setShowFilters] = useState(() => window.innerWidth >= 760);
   const [shopOpen, setShopOpen] = useState(false);
@@ -129,16 +131,18 @@ function FlowerPage() {
     if (skip !== 'producers' && f.producers.length && !f.producers.includes(p.producer)) return false;
     if (skip !== 'tags' && f.tags.length && !f.tags.every(t => p.tags.includes(t))) return false;
     if (skip !== 'your' && f.yourOnly && !p.variants.some(hasYour)) return false;
+    if (skip !== 'sale' && f.saleOnly && !p.variants.some(v => v.sale > 0)) return false;
     return true;
   };
   const counts = useMemo(() => {
-    const c = { types:{}, sizes:{}, producers:{}, tags:{}, your:0 };
+    const c = { types:{}, sizes:{}, producers:{}, tags:{}, your:0, sale:0 };
     products.forEach(p => {
       if (matches(p, 'types')) c.types[p.type] = (c.types[p.type] || 0) + 1;
       if (matches(p, 'sizes')) p.variants.forEach(v => c.sizes[v.size] = (c.sizes[v.size] || 0) + 1);
       if (matches(p, 'producers')) c.producers[p.producer] = (c.producers[p.producer] || 0) + 1;
       if (matches(p, 'tags')) p.tags.forEach(t => c.tags[t] = (c.tags[t] || 0) + 1);
       if (matches(p, 'your') && p.variants.some(hasYour)) c.your++;
+      if (matches(p, 'sale') && p.variants.some(v => v.sale > 0)) c.sale++;
     });
     return c;
   }, [products, f, query]);
@@ -153,7 +157,7 @@ function FlowerPage() {
     return l;
   }, [products, f, query, sort]);
   const chips = [...f.types.map(v => ['types', v]), ...f.sizes.map(v => ['sizes', v]), ...f.tags.map(v => ['tags', v]), ...f.producers.map(v => ['producers', v])];
-  const activeCount = chips.length + (f.yourOnly ? 1 : 0);
+  const activeCount = chips.length + (f.yourOnly ? 1 : 0) + (f.saleOnly ? 1 : 0);
   const chip = { display:'inline-flex', alignItems:'center', gap:6, height:30, padding:'0 8px 0 12px', borderRadius:'999px', border:'1px solid var(--ivory-300)', background:'var(--white)', color:'var(--forest)', fontFamily:'var(--font-sans)', fontSize:13, cursor:'pointer' };
 
   return <React.Fragment>
@@ -163,7 +167,7 @@ function FlowerPage() {
     <main style={{ background:'var(--white)' }}>
       <div className="fl-wrap" style={{ paddingTop:28, paddingBottom:72 }}>
         <nav style={{ display:'flex', alignItems:'center', gap:6, fontSize:13, color:'var(--text-muted)', marginBottom:20 }}>
-          <a href="Wholesale Landing v2.html">Home</a><Lu name="chevRight" size={13} /><a href="#">Shop</a><Lu name="chevRight" size={13} /><span style={{ color:'var(--forest)', fontWeight:500 }}>Flower</span>
+          <a href="Wholesale Landing v2.html">Home</a><Lu name="chevRight" size={13} /><a href="Wholesale Landing v2.html">Shop</a><Lu name="chevRight" size={13} /><span style={{ color:'var(--forest)', fontWeight:500 }}>Flower</span>
         </nav>
         <div style={{ display:'flex', alignItems:'flex-end', justifyContent:'space-between', gap:24, flexWrap:'wrap', paddingBottom:20, marginBottom:20, borderBottom:'1px solid var(--ivory-300)' }}>
           <div>
@@ -194,9 +198,10 @@ function FlowerPage() {
               <button onClick={() => { const o = anyOpen(list); setOpened(o ? {} : Object.fromEntries(list.map(p => [p.id, true]))); }} style={{ display:'inline-flex', alignItems:'center', gap:6, height:40, padding:'0 12px', border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-md)', background:'var(--white)', color:'var(--forest)', fontFamily:'var(--font-sans)', fontSize:14, fontWeight:500, cursor:'pointer', whiteSpace:'nowrap' }}><Lu name="chevDown" size={15} style={{ transform:anyOpen(list) ? 'rotate(180deg)' : 'none' }} />{anyOpen(list) ? 'Collapse all' : 'Expand all'}</button>
               <Button variant={editing ? 'primary' : 'secondary'} size="sm" style={{ height:40 }} iconLeft={editing ? <Lu name="check" size={15} /> : <FIc name="pencil" size={15} />} onClick={() => setEditing(e => !e)}>{editing ? 'Done' : 'Edit pricing'}</Button>
             </div>
-            {(chips.length > 0 || f.yourOnly) && <div style={{ display:'flex', gap:8, flexWrap:'wrap', marginBottom:14 }}>
+            {(chips.length > 0 || f.yourOnly || f.saleOnly) && <div style={{ display:'flex', gap:8, flexWrap:'wrap', marginBottom:14 }}>
               {chips.map(([k, v]) => <button key={k + v} onClick={() => toggle(k, v)} style={chip}>{v}<Lu name="x" size={13} /></button>)}
               {f.yourOnly && <button onClick={() => setF({ ...f, yourOnly:false })} style={{ ...chip, borderColor:'var(--ochre)', background:'var(--ochre-100)' }}>Your price<Lu name="x" size={13} /></button>}
+              {f.saleOnly && <button onClick={() => setF({ ...f, saleOnly:false })} style={{ ...chip, borderColor:'var(--ochre)', background:'var(--ochre-100)' }}>On sale<Lu name="x" size={13} /></button>}
             </div>}
             {editing && <div style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 16px', marginBottom:14, borderRadius:'var(--radius-md)', background:'var(--ochre-100)', border:'1px solid var(--ochre)', fontSize:13.5, color:'var(--forest)' }}>
               <FIc name="pencil" size={16} />

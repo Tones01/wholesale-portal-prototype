@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open Fields wholesale portal · How it works</title>
+<meta name="description" content="Interactive prototype of a B2B wholesale ordering portal and the back office that runs it. Sample data.">
+<link rel="stylesheet" href="/ds/tokens/fonts.css">
+<link rel="stylesheet" href="/ds/tokens/colors.css">
+<link rel="stylesheet" href="/ds/tokens/typography.css">
+<link rel="stylesheet" href="/ds/tokens/spacing.css">
+<link rel="stylesheet" href="/ds/tokens/effects.css">
+<link rel="stylesheet" href="/ds/tokens/base.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: var(--font-sans, 'Hanken Grotesk', system-ui, sans-serif); background: var(--ivory, #F6F3EC); color: var(--text-body, #272D2A); -webkit-font-smoothing: antialiased; }
+  a { color: var(--forest); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+  .eb { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
+  h1 { font-weight: 300; font-size: clamp(36px, 5vw, 58px); letter-spacing: -.03em; line-height: 1.02; color: var(--forest); margin: 14px 0 16px; }
+  h2 { font-weight: 400; font-size: 28px; letter-spacing: -.02em; color: var(--forest); margin: 0 0 6px; }
+  .lede { font-size: 18px; line-height: 1.55; max-width: 60ch; margin: 0; }
+  .by { margin-top: 14px; font-size: 14px; color: var(--text-muted); }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+  .btn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 22px; border-radius: 10px; font-size: 16px; font-weight: 600; }
+  .btn.pri { background: var(--forest); color: var(--ivory); }
+  .btn.sec { background: var(--white); color: var(--forest); border: 1px solid var(--ivory-300); }
+  .btn:hover { opacity: .9; }
+  .hero { padding-top: 64px; padding-bottom: 48px; }
+  section.blk { padding: 44px 0; border-top: 1px solid var(--ivory-300); }
+  .sub { font-size: 15.5px; color: var(--text-muted); margin: 0 0 24px; max-width: 62ch; line-height: 1.5; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+  .card { background: var(--white); border: 1px solid var(--ivory-300); border-radius: 14px; padding: 20px 22px; text-decoration: none; color: inherit; display: block; }
+  a.card:hover { border-color: var(--forest); }
+  .card h3 { margin: 0 0 6px; font-size: 17px; font-weight: 600; color: var(--forest); }
+  .card p { margin: 0; font-size: 14.5px; line-height: 1.5; }
+  .card .go { display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--forest); }
+  .flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; align-items: stretch; }
+  .node { background: var(--white); border: 1px solid var(--ivory-300); border-radius: 12px; padding: 14px 14px; font-size: 13.5px; line-height: 1.4; }
+  .node b { display: block; font-size: 14.5px; color: var(--forest); margin-bottom: 4px; }
+  .node.sys { background: var(--forest); color: var(--ivory-70, #cfd5d1); border-color: var(--forest); }
+  .node.sys b { color: var(--ivory); }
+  .arrow { display: flex; align-items: center; justify-content: center; color: var(--ochre-600, #A0742A); font-size: 22px; }
+  .flowrow { display: grid; grid-template-columns: 1fr 28px 1fr 28px 1fr 28px 1fr; align-items: stretch; margin-bottom: 12px; }
+  .flowlabel { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); margin: 18px 0 8px; }
+  ol.tour { margin: 0; padding: 0; list-style: none; counter-reset: t; display: grid; gap: 8px; }
+  ol.tour li { counter-increment: t; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; background: var(--white); border: 1px solid var(--ivory-300); border-radius: 12px; padding: 13px 16px; font-size: 14.5px; line-height: 1.45; }
+  ol.tour li::before { content: counter(t); width: 28px; height: 28px; border-radius: 50%; background: var(--ivory-200); color: var(--forest); font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  ol.tour b { color: var(--forest); }
+  ul.dec { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  ul.dec li { background: var(--white); border: 1px solid var(--ivory-300); border-radius: 12px; padding: 16px 18px; font-size: 14.5px; line-height: 1.5; }
+  ul.dec b { display: block; color: var(--forest); font-size: 15.5px; margin-bottom: 3px; }
+  .done { display: none; margin: 0 0 20px; padding: 14px 18px; border-radius: 12px; background: #E3F1E7; color: #1F6B3A; font-weight: 600; }
+  :target.done, .done.show { display: block; }
+  footer { padding: 32px 0 90px; font-size: 13px; color: var(--text-muted); border-top: 1px solid var(--ivory-300); }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 18px; }
+    .hero { padding-top: 40px; padding-bottom: 32px; }
+    .grid { grid-template-columns: 1fr; }
+    .flowrow { grid-template-columns: 1fr; }
+    .flowrow .arrow { transform: rotate(90deg); height: 24px; }
+    .btn { width: 100%; justify-content: center; }
+  }
+</style>
+<link rel="stylesheet" href="/responsive.css">
+<script>document.addEventListener("error",function(t){t.target&&"IMG"===t.target.tagName&&(t.target.style.visibility="hidden")},!0);</script>
+</head>
+<body>
+<script src="/demo-bar.js"></script>
+<main>
+  <div class="wrap hero">
+    <div class="done" id="done">Tour finished. Thanks for taking a look.</div>
+    <div class="eb">Portfolio prototype · sample data</div>
+    <h1>A wholesale ordering portal, and the back office that runs it</h1>
+    <p class="lede">An interactive prototype for a cannabis wholesale distributor serving licensed retailers in Saskatchewan and Manitoba. Buyers order for several stores at once. Orders go straight into the ERP. The team runs merchandising without a developer.</p>
+    <div class="by">Designed by Ethan Tonnies · Products, retailers and people are fictional</div>
+    <div class="cta">
+      <button type="button" class="btn pri" onclick="window.ofStartTour && ofStartTour()">Take the 5-minute tour &rarr;</button>
+      <a class="btn sec" href="/">Explore on my own</a>
+    </div>
+  </div>
+  <section class="blk"><div class="wrap">
+    <h2>The problem</h2>
+    <p class="sub">Retail buyers often order for several stores at once, each with its own credit limit and pricing, and they need to know what's really in stock. The distributor needs those orders in the ERP without anyone re-keying them, and a sales and marketing team that can feature products and run sales on its own.</p>
+    <div class="grid">
+      <a class="card" href="/"><h3>Fast multi-store ordering</h3><p>Tick the stores you're ordering for and type case counts right on the product. Every size and every store sits on one grid, in one shared cart.</p><span class="go">Open the buyer portal &rarr;</span></a>
+      <a class="card" href="/orders"><h3>Straight into the ERP</h3><p>Submitting creates one sales order per store in Microsoft D365. The back office tracks each one and pulls out the few that need a person.</p><span class="go">Open Orders &rarr;</span></a>
+      <a class="card" href="/merchandising#collections"><h3>Merchandising without dev tickets</h3><p>Shopify-style collections, tags and sale prices that drive the home page, filters and sale badges everywhere.</p><span class="go">Open Collections &rarr;</span></a>
+      <a class="card" href="/catalogue"><h3>A catalogue that runs itself</h3><p>Products come from the master catalogue and go live when the warehouse receives them. Nobody publishes or archives by hand.</p><span class="go">Open Catalogue &rarr;</span></a>
+    </div>
+  </div></section>
+  <section class="blk"><div class="wrap">
+    <h2>How it fits together</h2>
+    <p class="sub">The ERP stays the system of record. The portal and back office sit around it.</p>
+    <div class="flowlabel">An order</div>
+    <div class="flowrow">
+      <div class="node"><b>Buyer portal</b>Cases per size, per store, in one cart</div><div class="arrow">&rarr;</div>
+      <div class="node sys"><b>D365 sales orders</b>One per store, no re-keying</div><div class="arrow">&rarr;</div>
+      <div class="node"><b>Warehouse</b>Picks, ships on the store's route</div><div class="arrow">&rarr;</div>
+      <div class="node"><b>Back office</b>Tracks status and exceptions</div>
+    </div>
+    <div class="flowlabel">A product</div>
+    <div class="flowrow">
+      <div class="node sys"><b>Master catalogue</b>Product set up once</div><div class="arrow">&rarr;</div>
+      <div class="node"><b>Incoming</b>On an open PO</div><div class="arrow">&rarr;</div>
+      <div class="node sys"><b>Received in D365</b>Goes live for buyers</div><div class="arrow">&rarr;</div>
+      <div class="node"><b>Merchandising</b>Tags, collections, sale prices</div>
+    </div>
+    <div class="flowlabel">A new retailer</div>
+    <div class="flowrow">
+      <div class="node"><b>Apply</b>From the sign-in page</div><div class="arrow">&rarr;</div>
+      <div class="node"><b>Request</b>Lands in Retail accounts</div><div class="arrow">&rarr;</div>
+      <div class="node"><b>Approve</b>Pricing group, terms, credit per store</div><div class="arrow">&rarr;</div>
+      <div class="node"><b>Invite buyers</b>Roles and store access</div>
+    </div>
+  </div></section>
+  <section class="blk"><div class="wrap">
+    <h2>The tour</h2>
+    <p class="sub">Eight steps, about five minutes. A bar at the bottom of each screen tells you what to try.</p>
+    <ol class="tour">
+      <li><span><b>Home.</b> Pick your stores and type case counts on a product card.</span></li>
+      <li><span><b>Flower.</b> Order every size for every store in one grid.</span></li>
+      <li><span><b>Product.</b> See a supplier-funded sale, then submit your cart as one order per store.</span></li>
+      <li><span><b>Orders.</b> Your orders arrive as D365 sales orders. Clear the exceptions.</span></li>
+      <li><span><b>Sale prices.</b> Change a sale or reorder the home page and watch the buyer side update.</span></li>
+      <li><span><b>Catalogue.</b> See how products go live on receipt.</span></li>
+      <li><span><b>Sign in.</b> Apply for a buyer account as a new retailer.</span></li>
+      <li><span><b>Retail accounts.</b> Approve that request with pricing and credit, and invite a buyer.</span></li>
+    </ol>
+    <div class="cta"><button type="button" class="btn pri" onclick="window.ofStartTour && ofStartTour()">Start the tour &rarr;</button></div>
+  </div></section>
+  <section class="blk"><div class="wrap">
+    <h2>Key decisions</h2>
+    <p class="sub">The calls that shaped the product.</p>
+    <ul class="dec">
+      <li><b>Multi-store first.</b> Chain buyers order for several stores at once, so pricing, quantities, invoices and notices all work per store or rolled up. Submitting creates one order per store, which matches how the warehouse ships.</li>
+      <li><b>One way to order, everywhere.</b> The same size-by-store grid appears on the home page, the category page and the product page, so there's one thing to learn.</li>
+      <li><b>The ERP stays the system of record.</b> Orders, prices and stock live in D365. The portal never asks anyone to re-key or publish anything by hand.</li>
+      <li><b>Merchandising without dev tickets.</b> The team sets collections, tags and sales, and the buyer side updates on its own.</li>
+      <li><b>Desktop first, phone friendly.</b> Big multi-store orders happen at a desk, so it's built for dense ordering on a laptop, and it still works on a phone.</li>
+    </ul>
+  </div></section>
+</main>
+<footer><div class="wrap">Interactive prototype built as a static site. Sample data is saved in your browser only. Use <b>Prototype screens</b> (bottom left) to jump anywhere, or <b>Reset demo data</b> to start fresh. Not a live ordering site, and no orders are placed.</div></footer>
+<script>"#done"===location.hash&&document.getElementById("done").classList.add("show");</script>
+<script src="/proto-nav.js"></script>
+</body>
+</html>

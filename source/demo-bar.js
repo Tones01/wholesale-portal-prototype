@@ -1,11 +1,11 @@
 (function () {
   var st = document.createElement('style');
   st.textContent = '#demo-bar{position:relative;z-index:41;background:#B3261E;color:#fff;text-align:center;padding:9px 16px;font:500 13px/1.4 "Hanken Grotesk",system-ui,sans-serif;letter-spacing:.01em}' +
-    '#demo-bar strong{font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-right:8px}';
+    '#demo-bar strong{font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-right:8px}#demo-bar a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-left:8px;white-space:nowrap}#demo-bar a:hover{opacity:.85}';
   document.head.appendChild(st);
   var bar = document.createElement('div');
   bar.id = 'demo-bar'; bar.setAttribute('role', 'note');
-  bar.innerHTML = '<strong>Demo project · 19+</strong>Interactive prototype with sample data. Not a live ordering site, and no orders are placed.';
+  bar.innerHTML = '<strong>Demo project · 19+</strong>Interactive prototype with sample data. Not a live ordering site, and no orders are placed.<a href="' + 'Start.html' + '">How it works \u2192</a>';
   document.body.insertBefore(bar, document.body.firstChild);
 
   // 19+ age gate

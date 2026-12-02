@@ -11,6 +11,10 @@ const CATEGORIES = [
 ];
 
 /* ============ Utility + header + mega-menu ============ */
+// Link into the Flower page with filters set, e.g. ofFlower({ tag: 'Craft' }).
+function ofFlower(params) { const q = new URLSearchParams(params || {}).toString(); return 'Flower Category.html' + (q ? '?' + q : ''); }
+const OF_QUICK_HREF = { Sale: { sale: '1' }, Craft: { tag: 'Craft' }, 'Locally produced': { tag: 'Local' }, 'New arrivals': { tag: 'New' } };
+const OF_FLOWER_SUB = { Indica: { type: 'Indica' }, Sativa: { type: 'Sativa' }, Hybrid: { type: 'Hybrid' }, 'Whole flower': {}, Smalls: { q: 'Smalls' } };
 const OF_STORES = [
   { id:'s1', name:'Broadway', city:'Saskatoon' },
   { id:'s2', name:'Stonebridge', city:'Saskatoon' },
@@ -229,7 +233,7 @@ function MegaMenu({ open, onClose, accent }) {
             { label: 'Locally produced', icon: 'pin', tone: 'sage' },
             { label: 'New arrivals', icon: 'sparkle', tone: 'dusty' },
           ].map(q => React.createElement('a', {
-            key: q.label, href: '#',
+            key: q.label, href: ofFlower(OF_QUICK_HREF[q.label]),
             onMouseEnter: (e) => { e.currentTarget.style.borderColor = 'var(--forest)'; e.currentTarget.style.background = 'var(--ivory-200)'; },
             onMouseLeave: (e) => { e.currentTarget.style.borderColor = 'var(--ivory-300)'; e.currentTarget.style.background = 'var(--white)'; },
             style: { display: 'inline-flex', alignItems: 'center', gap: 8, height: 38, padding: '0 16px', border: '1px solid var(--ivory-300)', borderRadius: '999px', background: 'var(--white)', color: 'var(--forest)', fontFamily: 'var(--font-sans)', fontWeight: 500, fontSize: 14, transition: 'border-color 160ms, background 160ms' },
@@ -239,11 +243,11 @@ function MegaMenu({ open, onClose, accent }) {
           CATEGORIES.map(c => React.createElement('div', { key: c.key },
             React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, paddingBottom: 10, borderBottom: '1px solid var(--ivory-200)' } },
               React.createElement('span', { style: { color: 'var(--forest)' } }, React.createElement(Lu, { name: (CAT_META[c.cat] || {}).glyph, size: 18, stroke: 1.5 })),
-              React.createElement(c.key === 'flower' ? 'a' : 'span', { href: c.key === 'flower' ? 'Flower Category.html' : undefined, style: { fontFamily: 'var(--font-sans)', fontWeight: 600, fontSize: 15, color: 'var(--forest)' } }, c.label),
+              React.createElement('a', { href: c.key === 'flower' ? 'Flower Category.html' : '#', 'data-demo': c.key === 'flower' ? undefined : 'category', style: { fontFamily: 'var(--font-sans)', fontWeight: 600, fontSize: 15, color: 'var(--forest)' } }, c.label),
             ),
             React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 9 } },
-              c.sub.map(s => React.createElement('a', { key: s, href: c.key === 'flower' ? 'Flower Category.html' : '#', style: { fontSize: 13.5, color: 'var(--text-body)' } }, s)),
-              React.createElement('a', { href: c.key === 'flower' ? 'Flower Category.html' : '#', style: { fontSize: 12.5, color: 'var(--ochre-600)', fontWeight: 500, marginTop: 2, display: 'inline-flex', alignItems: 'center', gap: 4 } }, 'Shop all', React.createElement(Lu, { name: 'arrowR', size: 13 })),
+              c.sub.map(s => React.createElement('a', { key: s, href: c.key === 'flower' ? ofFlower(OF_FLOWER_SUB[s]) : '#', 'data-demo': c.key === 'flower' ? undefined : 'category', style: { fontSize: 13.5, color: 'var(--text-body)' } }, s)),
+              React.createElement('a', { href: c.key === 'flower' ? 'Flower Category.html' : '#', 'data-demo': c.key === 'flower' ? undefined : 'category', style: { fontSize: 12.5, color: 'var(--ochre-600)', fontWeight: 500, marginTop: 2, display: 'inline-flex', alignItems: 'center', gap: 4 } }, 'Shop all', React.createElement(Lu, { name: 'arrowR', size: 13 })),
             ),
           )),
           // featured producer promo
@@ -252,7 +256,7 @@ function MegaMenu({ open, onClose, accent }) {
             React.createElement('div', { style: { fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ivory-70)', fontWeight: 600, marginTop: 8 } }, 'Featured producer'),
             React.createElement('div', { style: { fontFamily: 'var(--font-sans)', fontWeight: 300, fontSize: 24, lineHeight: 1.1, color: 'var(--ivory)', letterSpacing: '-0.02em' } }, 'Wheatland Extracts'),
             React.createElement('div', { style: { fontSize: 13, color: 'var(--ivory-70)', lineHeight: 1.5 } }, 'Four new solventless SKUs landing this month. Cases from $520.'),
-            React.createElement('a', { href: '#', style: { marginTop: 'auto', color: accent, fontSize: 13.5, fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 5 } }, 'Shop the drop', React.createElement(Lu, { name: 'arrowR', size: 14 })),
+            React.createElement('a', { href: '#', 'data-demo': 'category', style: { marginTop: 'auto', color: accent, fontSize: 13.5, fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 5 } }, 'Shop the drop', React.createElement(Lu, { name: 'arrowR', size: 14 })),
           ),
         ),
       ),
@@ -347,15 +351,15 @@ function Footer() {
       React.createElement('a', { href: 'Wholesale Landing v2.html', 'aria-label': 'Open Fields home', style: { display: 'inline-flex' } }, React.createElement(window.OpenFieldsDesignSystem_f61653.Logo, { variant: 'primary', height: 24 })),
       React.createElement('div', { style: { fontSize: 12.5, color: 'var(--text-caption)' } }, '© 2026 Open Fields Distribution · Wholesale portal for licensed retailers only'),
       React.createElement('div', { style: { display: 'flex', gap: 22, fontSize: 13.5 } },
-        React.createElement('a', { href: '#' }, 'Order guide'),
-        React.createElement('a', { href: '#' }, 'Delivery routes'),
-        React.createElement('a', { href: '#' }, 'Support'),
+        React.createElement('a', { href: 'Start.html' }, 'How this portal works'),
+        React.createElement('a', { href: 'Account.html#planner' }, 'Delivery routes'),
+        React.createElement('a', { href: '#', onClick: e => { e.preventDefault(); window.dispatchEvent(new CustomEvent('of-contact-open')); } }, 'Support'),
       ),
     ),
   );
 }
 
-Object.assign(window, { CATEGORIES, InCartPill, OF_STORES, ofGetStore, ofSetStore, useOfStore, ofGetStores, ofSetStores, useOfStores, ofStoresLabel, useSharedLines, ofCartSetQty, ofCartQty, ofCartGet, ofSubmitOrders, TopBar, Header, MegaMenu, CartDrawer, Footer });
+Object.assign(window, { ofFlower, CATEGORIES, InCartPill, OF_STORES, ofGetStore, ofSetStore, useOfStore, ofGetStores, ofSetStores, useOfStores, ofStoresLabel, useSharedLines, ofCartSetQty, ofCartQty, ofCartGet, ofSubmitOrders, TopBar, Header, MegaMenu, CartDrawer, Footer });
 
 /* ============ Contact: message your rep, or call, text or email ============ */
 const OF_CHAT_KEY = 'of-chat-v1';

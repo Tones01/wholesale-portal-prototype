@@ -64,7 +64,7 @@ function ProductDetail() {
     <MegaMenu open={shopOpen} onClose={() => setShopOpen(false)} accent="#D8A94A" />
     <main className="pd-wrap" style={{ paddingTop:28, paddingBottom:72 }}>
       <nav style={{ display:'flex', alignItems:'center', gap:6, fontSize:13, color:'var(--text-muted)', marginBottom:28, flexWrap:'wrap' }}>
-        <a href="Wholesale Landing v2.html">Home</a><Lu name="chevRight" size={13} /><a href="#">Shop</a><Lu name="chevRight" size={13} /><a href="Flower Category.html">Flower</a><Lu name="chevRight" size={13} /><span style={{ color:'var(--forest)', fontWeight:500 }}>{p.name}</span>
+        <a href="Wholesale Landing v2.html">Home</a><Lu name="chevRight" size={13} /><a href="Wholesale Landing v2.html">Shop</a><Lu name="chevRight" size={13} /><a href="Flower Category.html">Flower</a><Lu name="chevRight" size={13} /><span style={{ color:'var(--forest)', fontWeight:500 }}>{p.name}</span>
       </nav>
 
       <div className="pd-hero">
@@ -82,7 +82,7 @@ function ProductDetail() {
 
         <div style={{ display:'flex', flexDirection:'column', gap:22, minWidth:0 }}>
           <div>
-            <a href="#" className="of-eyebrow" style={{ color:'var(--text-muted)' }}>{p.producer}</a>
+            <a href={ofFlower({ producer: p.producer })} className="of-eyebrow" style={{ color:'var(--text-muted)' }}>{p.producer}</a>
             <h1 style={{ fontFamily:'var(--font-sans)', fontWeight:300, fontSize:'clamp(34px,3.8vw,46px)', lineHeight:1.05, letterSpacing:'-0.02em', color:'var(--forest)', margin:'10px 0 14px', textWrap:'balance' }}>{p.name}</h1>
             <div style={{ display:'flex', flexWrap:'wrap', gap:6, alignItems:'center' }}>
               <InCartPill id={p.id} detail />
