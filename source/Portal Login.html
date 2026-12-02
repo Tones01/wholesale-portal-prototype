@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open Fields — Wholesale Portal · Sign in</title>
+
+<link rel="stylesheet" href="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/tokens/colors.css">
+<link rel="stylesheet" href="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/tokens/typography.css">
+<link rel="stylesheet" href="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/tokens/effects.css">
+<link rel="stylesheet" href="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/tokens/base.css">
+<link rel="stylesheet" href="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/styles.css">
+
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: var(--font-sans, 'Hanken Grotesk', system-ui, sans-serif);
+    background: var(--white, #fff);
+    color: var(--text-body, #272D2A);
+  }
+  #root { height: 100%; }
+  a { color: var(--forest); text-decoration: none; }
+  a:hover { opacity: 0.62; }
+
+  .of-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+  }
+  .of-formcol {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 40px 56px;
+    background: var(--white);
+  }
+  .of-formcard {
+    width: 100%;
+    max-width: 400px;
+    margin: auto;
+  }
+  .of-imagecol {
+    position: relative;
+    margin: 20px 20px 20px 0;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--forest);
+  }
+  .of-imagecol img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .of-eyebrow {
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .of-divider {
+    display: flex; align-items: center; gap: 16px;
+    color: var(--text-muted); font-size: 13px;
+  }
+  .of-divider::before, .of-divider::after {
+    content: ""; flex: 1; height: 1px;
+    background: var(--border-hairline);
+  }
+  @media (max-width: 900px) {
+    .of-split { grid-template-columns: 1fr; }
+    .of-imagecol { display: none; }
+    .of-formcol { padding: 32px 24px; }
+  }
+  image-slot, .slot-layer, .slot-cue { display: none !important; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/_ds_bundle.js"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+
+<script type="text/babel">
+const { useState } = React;
+const { Button, Input, Logo, Icon } = window.OpenFieldsDesignSystem_f61653;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "layout": "spotlight",
+  "scene": "prairie-hero.avif",
+  "accent": "#D8A94A"
+}/*EDITMODE-END*/;
+
+const SCENES = {
+  'prairie-hero.avif': { alt: 'Open prairie fields in Western Canada', kicker: 'The open fields', line: 'Better products, better connected.' },
+};
+
+function ArrowRight() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6"/>
+    </svg>
+  );
+}
+
+function KeyMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 8.3-8.3M17 5l2 2M15 7l2 2"/>
+    </svg>
+  );
+}
+
+function GoogleMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"/>
+      <path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7A21.99 21.99 0 0 0 24 46z"/>
+      <path fill="#FBBC05" d="M11.69 28.18A13.2 13.2 0 0 1 11 24c0-1.45.25-2.86.69-4.18v-5.7H4.34A21.99 21.99 0 0 0 2 24c0 3.55.85 6.91 2.34 9.88l7.35-5.7z"/>
+      <path fill="#EA4335" d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.95 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z"/>
+    </svg>
+  );
+}
+
+// The form itself — reused across every layout mode.
+function FormCard({ accent, centered = false }) {
+  const [showPw, setShowPw] = useState(false);
+  return (
+    <div style={{ width: '100%', maxWidth: 400, textAlign: centered ? 'center' : 'left' }}>
+      <div style={{ height: 2, width: 40, background: accent, margin: centered ? '0 auto 18px' : '0 0 18px' }} />
+      <div className="of-eyebrow">Buyer sign in</div>
+      <h1 style={{
+        fontFamily: 'var(--font-sans)', fontWeight: 300,
+        fontSize: 40, lineHeight: 1.05, letterSpacing: '-0.02em',
+        color: 'var(--forest)', margin: '10px 0 10px',
+      }}>Welcome back.</h1>
+      <p style={{
+        fontSize: 15, lineHeight: 1.5, color: 'var(--text-muted)',
+        margin: centered ? '0 auto 28px' : '0 0 28px', maxWidth: '46ch',
+      }}>
+        Sign in with the email tied to your retail licence. New accounts are approved within one business day.
+      </p>
+
+      <form onSubmit={(e) => { e.preventDefault(); window.location.href = 'Wholesale Landing v2.html'; }} style={{ display: 'flex', flexDirection: 'column', gap: 18, textAlign: 'left' }}>
+        <Input label="Work email" type="email" placeholder="you@yourshop.co" autoComplete="email" />
+        <div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
+            <label htmlFor="of-input-password" style={{ fontFamily: 'var(--font-sans)', fontWeight: 500, fontSize: 13, color: 'var(--forest)' }}>Password</label>
+            <a href="#" style={{ fontSize: 13, color: 'var(--forest)' }}>Forgot password?</a>
+          </div>
+          <div style={{ position: 'relative' }}>
+            <Input id="of-input-password" type={showPw ? 'text' : 'password'} placeholder="At least 8 characters" autoComplete="current-password" style={{ paddingRight: 52 }} />
+            <button type="button" onClick={() => setShowPw(v => !v)} style={{
+              position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)',
+              border: 'none', background: 'transparent', cursor: 'pointer',
+              fontSize: 12, fontWeight: 600, letterSpacing: '0.04em',
+              textTransform: 'uppercase', color: 'var(--text-muted)',
+            }}>{showPw ? 'Hide' : 'Show'}</button>
+          </div>
+        </div>
+        <Button variant="primary" size="lg" fullWidth type="submit" iconRight={<ArrowRight />} style={{ marginTop: 4 }}>
+          Sign in
+        </Button>
+      </form>
+
+      <div className="of-divider" style={{ margin: '24px 0' }}>Or</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <Button variant="secondary" size="lg" fullWidth iconLeft={<GoogleMark />}>Continue with Google</Button>
+        <Button variant="secondary" size="lg" fullWidth iconLeft={<KeyMark />}>Sign in with SSO</Button>
+      </div>
+
+      <p style={{ fontSize: 14, color: 'var(--text-muted)', textAlign: 'center', margin: '28px 0 0' }}>
+        New retailer? <a href="#" style={{ fontWeight: 600 }}>Apply for a buyer account</a>
+      </p>
+    </div>
+  );
+}
+
+function Footer({ onDark = false }) {
+  return (
+    <div style={{ fontSize: 12, color: onDark ? 'var(--ivory-50)' : 'var(--text-caption)', letterSpacing: '0.02em' }}>
+      © 2026 Open Fields Distribution · For licensed retailers only
+    </div>
+  );
+}
+
+// Overlaid caption for image-backed layouts.
+function SceneCaption({ scene, accent, style }) {
+  const s = SCENES[scene] || {};
+  return (
+    <div style={{ color: 'var(--ivory)', ...style }}>
+      <div style={{ height: 2, width: 48, background: accent, marginBottom: 20 }} />
+      <div style={{ fontSize: 30, fontWeight: 300, lineHeight: 1.1, letterSpacing: '-0.01em', textWrap: 'balance', maxWidth: '18ch' }}>
+        {s.line}
+      </div>
+      <div style={{ marginTop: 14, fontSize: 14, color: 'var(--ivory-70)', maxWidth: '42ch', lineHeight: 1.5 }}>
+        The wholesale portal for Saskatchewan retailers.
+      </div>
+    </div>
+  );
+}
+
+function LoginPage() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const { layout, scene, accent } = t;
+  const src = `assets/${scene}`;
+  const alt = (SCENES[scene] || {}).alt || '';
+
+  let body;
+  if (layout === 'minimal') {
+    // Quiet: no image. Form centered in a calm white field.
+    body = (
+      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--white)', padding: '40px 24px' }}>
+        <div style={{ display: 'flex', justifyContent: 'center' }}><Logo variant="primary" height={26} /></div>
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <FormCard accent={accent} centered />
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'center' }}><Footer /></div>
+      </div>
+    );
+  } else if (layout === 'spotlight') {
+    // Immersive: photo fills the viewport, form floats in a white card.
+    body = (
+      <div style={{ position: 'relative', minHeight: '100vh', overflow: 'hidden' }}>
+        <img src={src} alt={alt} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(13,33,27,0.55) 0%, rgba(13,33,27,0.15) 55%, rgba(13,33,27,0.45) 100%)' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(13,33,27,0.72) 0%, rgba(13,33,27,0.25) 30%, rgba(13,33,27,0) 55%)' }} />
+        <div style={{ position: 'relative', minHeight: '100vh', display: 'flex', alignItems: 'center', padding: '48px', gap: 48 }}>
+          <div style={{
+            background: 'var(--white)', borderRadius: 16, padding: '44px 48px',
+            boxShadow: 'var(--shadow-md, 0 24px 60px rgba(13,33,27,0.35))',
+            display: 'flex', flexDirection: 'column', gap: 28,
+          }}>
+            <Logo variant="primary" height={26} />
+            <FormCard accent={accent} />
+          </div>
+          <SceneCaption scene={scene} accent={accent} style={{ marginTop: 'auto', marginBottom: 8, maxWidth: 360 }} />
+        </div>
+      </div>
+    );
+  } else {
+    // Split: form panel beside an inset rounded photo.
+    body = (
+      <div className="of-split">
+        <div className="of-formcol">
+          <Logo variant="primary" height={26} />
+          <div className="of-formcard"><FormCard accent={accent} /></div>
+          <Footer />
+        </div>
+        <div className="of-imagecol">
+          <img src={src} alt={alt} />
+          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(200deg, rgba(13,33,27,0) 45%, rgba(13,33,27,0.62) 100%)' }} />
+          <SceneCaption scene={scene} accent={accent} style={{ position: 'absolute', left: 40, right: 40, bottom: 40 }} />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <React.Fragment>
+      {body}
+      <TweaksPanel>
+        <TweakSection label="Layout" />
+        <TweakRadio label="Composition" value={layout}
+          options={['split', 'spotlight', 'minimal']}
+          onChange={(v) => setTweak('layout', v)} />
+        <TweakSection label="Scene" />
+        <TweakSelect label="Photo" value={scene}
+          options={[
+            { value: 'prairie-hero.avif', label: 'Prairie fields' },
+          ]}
+          onChange={(v) => setTweak('scene', v)} />
+        <TweakSection label="Accent" />
+        <TweakColor label="Accent line" value={accent}
+          options={['#D8A94A', '#B8C7B2', '#A9BBC2', '#0D211B']}
+          onChange={(v) => setTweak('accent', v)} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<LoginPage />);
+</script>
+</body>
+</html>

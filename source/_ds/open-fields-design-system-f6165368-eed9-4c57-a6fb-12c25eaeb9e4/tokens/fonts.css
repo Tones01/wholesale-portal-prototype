@@ -1,0 +1,12 @@
+/* ============================================================
+   Open Fields Distribution — Webfonts
+   BRAND FONTS (Adobe Fonts, licensed — not redistributable here):
+     · Stevie Sans          → primary UI / body sans
+     · Freight Display Pro  → editorial display serif
+   SUBSTITUTES shipped in this system (Google Fonts, open licence):
+     · Hanken Grotesk  ≈ Stevie Sans (humanist grotesque, warm, neutral)
+     · Newsreader      ≈ Freight Display Pro (editorial transitional serif w/ display optical size + italic)
+   When licensed Adobe webfonts are available, swap the families in
+   typography.css (--font-sans / --font-serif) and remove this @import.
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap');

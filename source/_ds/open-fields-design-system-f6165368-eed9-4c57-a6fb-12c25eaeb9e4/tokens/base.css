@@ -1,0 +1,72 @@
+/* ============================================================
+   Open Fields Distribution — Base element styles
+   Sensible, on-brand defaults. Consumers get these by linking styles.css.
+   ============================================================ */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-regular);
+  color: var(--text-body);
+  background: var(--surface-page);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-heading);
+  letter-spacing: var(--tracking-heading);
+  color: var(--text-strong);
+  text-wrap: balance;
+}
+
+p { margin: 0; text-wrap: pretty; }
+
+a { color: inherit; text-decoration: none; }
+
+/* Editorial display helper — sans (Stevie Sans Light), the brand's headline voice */
+.of-display {
+  font-family: var(--font-sans);
+  font-weight: var(--fw-light);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--lh-display);
+}
+
+/* Serif helper — kept for optional italic pull-quotes only, not headings */
+.of-serif {
+  font-family: var(--font-serif);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--lh-display);
+}
+
+/* Eyebrow / overline label — uppercase, tracked */
+.of-eyebrow {
+  font-family: var(--font-sans);
+  font-weight: var(--fw-medium);
+  font-size: var(--text-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Ochre accent rule — section markers, underlines (use sparingly) */
+.of-accent-line {
+  width: 48px;
+  height: var(--border-accent);
+  background: var(--accent-line);
+  border: 0;
+  margin: 0;
+}
+
+::selection { background: var(--ochre); color: var(--forest); }

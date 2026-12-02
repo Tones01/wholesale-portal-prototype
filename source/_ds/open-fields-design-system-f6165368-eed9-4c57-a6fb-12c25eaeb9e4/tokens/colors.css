@@ -1,0 +1,75 @@
+/* ============================================================
+   Open Fields Distribution — Colour tokens
+   Palette per brand guide §4. Balance target:
+   55–65% Ivory · 20–30% Forest · 5–10% Sage/Dusty Blue · 3–5% Ochre
+   ============================================================ */
+:root {
+  /* --- Brand palette (raw) --- */
+  --forest:      #0D211B; /* primary brand, headlines, nav, dark surfaces */
+  --ivory:       #F6F2E9; /* primary background, negative space */
+  --sage:        #B8C7B2; /* soft panels, secondary accents */
+  --ochre:       #D8A94A; /* accent lines, CTAs, highlights — use sparingly */
+  --dusty-blue:  #A9BBC2; /* informational sections, charts, modules */
+  --charcoal:    #272D2A; /* body copy, neutral contrast */
+  --white:       #FFFFFF;
+
+  /* --- Derived tints & shades (for hover / press / borders / panels) --- */
+  --forest-700:  #143027; /* forest hover (lifted) */
+  --forest-900:  #081710; /* forest press (deepened) */
+  --ivory-200:   #EDE7D9; /* ivory panel / hover on ivory */
+  --ivory-300:   #E3DBC8; /* hairline borders on ivory */
+  --sage-200:    #D2DCCD; /* sage tint panel */
+  --sage-600:    #93A78B; /* sage border / sage press */
+  --ochre-600:   #C2932F; /* ochre press */
+  --ochre-100:   #F2E4C2; /* ochre wash */
+  --dusty-200:   #CBD7DB; /* dusty tint panel */
+  --dusty-600:   #8AA0A8; /* dusty border / press */
+  --charcoal-60: rgba(39, 45, 42, 0.6);  /* muted body text on ivory */
+  --charcoal-40: rgba(39, 45, 42, 0.42); /* caption / metadata */
+  --ivory-70:    rgba(246, 242, 233, 0.7);  /* muted text on forest */
+  --ivory-50:    rgba(246, 242, 233, 0.5);  /* caption on forest */
+
+  /* --- Semantic surfaces --- */
+  --surface-page:       var(--ivory);
+  --surface-raised:     var(--white);
+  --surface-panel:      var(--ivory-200);
+  --surface-sage:       var(--sage);
+  --surface-dusty:      var(--dusty-blue);
+  --surface-inverse:    var(--forest);
+  --surface-inverse-2:  var(--forest-700);
+
+  /* --- Semantic text --- */
+  --text-strong:    var(--forest);     /* headlines on light */
+  --text-body:      var(--charcoal);   /* body copy on light */
+  --text-muted:     var(--charcoal-60);
+  --text-caption:   var(--charcoal-40);
+  --text-on-dark:        var(--ivory);
+  --text-on-dark-muted:  var(--ivory-70);
+  --text-on-dark-caption:var(--ivory-50);
+  --text-accent:    var(--ochre-600);
+
+  /* --- Borders & lines --- */
+  --border-hairline:  var(--ivory-300);
+  --border-strong:    var(--forest);
+  --border-sage:      var(--sage-600);
+  --border-on-dark:   rgba(246, 242, 233, 0.16);
+  --accent-line:      var(--ochre);
+
+  /* --- Interactive (buttons) --- */
+  --btn-primary-bg:        var(--forest);
+  --btn-primary-bg-hover:  var(--forest-700);
+  --btn-primary-bg-press:  var(--forest-900);
+  --btn-primary-fg:        var(--ivory);
+  --btn-accent-bg:         var(--ochre);
+  --btn-accent-bg-hover:   #E2B65C;
+  --btn-accent-bg-press:   var(--ochre-600);
+  --btn-accent-fg:         var(--forest);
+
+  /* --- Focus --- */
+  --focus-ring: var(--ochre);
+
+  /* --- Status (utility, kept muted & on-brand) --- */
+  --status-positive: #4C7A52;
+  --status-warning:  var(--ochre-600);
+  --status-error:    #A6483B;
+}

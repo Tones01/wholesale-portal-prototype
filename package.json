@@ -1,0 +1,17 @@
+{
+  "name": "wholesale-portal-prototype",
+  "private": true,
+  "description": "Interactive prototype of a B2B wholesale ordering portal. Static site, sample data.",
+  "scripts": {
+    "build": "node scripts/build.js && node scripts/postbuild.js",
+    "start": "npx serve site"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@babel/plugin-transform-block-scoping": "^7.25.0",
+    "@babel/preset-react": "^7.26.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "terser": "^5.36.0"
+  }
+}

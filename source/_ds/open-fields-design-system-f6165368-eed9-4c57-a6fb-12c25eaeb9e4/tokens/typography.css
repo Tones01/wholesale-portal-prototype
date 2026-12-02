@@ -1,0 +1,55 @@
+/* ============================================================
+   Open Fields Distribution — Typography tokens
+   80% Stevie Sans (sans) / 20% Freight Display Pro (serif) — guide §5
+   Substitutes: Hanken Grotesk (sans), Newsreader (serif). See fonts.css.
+   ============================================================ */
+:root {
+  /* --- Families --- */
+  --font-sans:  'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Serif kept available for optional italic pull-quotes only; headings & display are sans. */
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+
+  /* --- Weights (mapped to brand intents) --- */
+  --fw-light:   300; /* @kind font */
+  --fw-regular: 400; /* @kind font */
+  --fw-medium:  500; /* @kind font */
+  --fw-semibold:600; /* @kind font */
+  --fw-bold:    700; /* @kind font */
+
+  /* --- Type scale (digital, 8px-aligned where practical) --- */
+  --text-display-xl: 72px; /* hero editorial (serif) */
+  --text-display-l:  56px;
+  --text-display-m:  44px;
+  --text-h1:         40px;
+  --text-h2:         32px;
+  --text-h3:         24px;
+  --text-h4:         20px;
+  --text-body-lg:    18px;
+  --text-body:       16px;
+  --text-sm:         14px;
+  --text-xs:         13px;
+  --text-eyebrow:    12px;
+
+  /* --- Line heights (guide: headline 90–105%, body 140–155%) --- */
+  --lh-display: 1.02; /* @kind font */
+  --lh-heading: 1.08; /* @kind font */
+  --lh-snug:    1.2;  /* @kind font */
+  --lh-body:    1.5;  /* @kind font */
+  --lh-relaxed: 1.55; /* @kind font */
+
+  /* --- Tracking --- */
+  --tracking-display:  -0.02em; /* tight on large display @kind font */
+  --tracking-heading:  -0.01em; /* @kind font */
+  --tracking-normal:   0;       /* @kind font */
+  --tracking-eyebrow:  0.14em;  /* uppercase eyebrow labels @kind font */
+  --tracking-button:   0.01em;  /* @kind font */
+
+  /* --- Semantic roles --- */
+  --type-hero-family:    var(--font-sans);  /* editorial display is sans (Stevie Sans Light — large display only) */
+  --type-hero-weight:    var(--fw-light);
+  --type-headline-family:var(--font-sans);
+  --type-headline-weight:var(--fw-bold);
+  --type-body-family:    var(--font-sans);
+  --type-body-weight:    var(--fw-regular);
+  --type-label-weight:   var(--fw-medium);
+}

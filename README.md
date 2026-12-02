@@ -1,0 +1,37 @@
+# Wholesale Portal Prototype
+
+An interactive prototype of a B2B wholesale ordering portal for a Western Canadian cannabis distributor. I designed and built it end to end: the retailer storefront, multi-store buyer accounts, and the back-office tools the order desk uses.
+
+**This is a demo.** All products, producers, stores, prices and invoices are sample data. No orders are placed. The site is 19+.
+
+## What's in it
+
+**Retailer portal**
+- **Sign in:** buyer login for licensed retailers.
+- **Home:** featured deals, quick filters, category browsing and curated collections.
+- **Category page (Flower):** filterable catalogue with case pricing, retailer-specific pricing and stock levels.
+- **Product detail:** order by store in one grid, so a buyer with three locations can split cases across them in a single step.
+- **Account:** balances, invoices, credit limits, delivery planner and notices (recalls, past-due invoices, schedule changes), viewable per store or combined.
+- **Store switcher:** one buyer manages several store locations from a single account.
+
+**Back office**
+- **Order queue:** incoming retailer orders moving through Submitted, Claimed, Entered (keyed into the ERP) and Confirmed.
+- **Product catalogue:** admin view for maintaining SKUs, producers, pricing and case sizes.
+
+## Design decisions
+
+- **Built for desktop.** Wholesale buyers place large, multi-store orders at a desk, so the layout prioritizes dense, scannable tables over a mobile-first layout.
+- **Multi-store first.** Pricing, ordering, invoices and notices all work per store or rolled up, because that's how chain retailers actually buy.
+- **Fits the existing order desk.** The order queue mirrors how orders are keyed into the ERP today, so the portal can launch without replacing back-office systems.
+
+## Running it
+
+The `site/` folder is a static build and is what gets deployed.
+
+```bash
+npm install
+npm run build    # compiles source/ into site/
+npm start        # serves site/ locally
+```
+
+`source/` holds the React (JSX) screens and the design system tokens. Use the "Prototype screens" button in the bottom-left corner of the live site to jump between screens.

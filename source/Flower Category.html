@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open Fields — Flower · Retailer portal</title>
+<link rel="stylesheet" href="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/tokens/colors.css">
+<link rel="stylesheet" href="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/tokens/typography.css">
+<link rel="stylesheet" href="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/tokens/effects.css">
+<link rel="stylesheet" href="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/tokens/base.css">
+<link rel="stylesheet" href="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/styles.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:var(--font-sans);background:var(--white);color:var(--text-body);-webkit-font-smoothing:antialiased}
+a{color:var(--forest);text-decoration:none;transition:opacity 160ms}a:hover{opacity:.62}
+input::placeholder{color:var(--text-caption)}::selection{background:var(--ochre-100)}
+.of-eyebrow{font-family:var(--font-sans);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted)}
+header > div, header a, header button{white-space:nowrap}
+@media (max-width:1100px){header > div{gap:14px !important}.hdr-label{display:none}}
+.fl-crow{display:grid;grid-template-columns:48px minmax(0,1fr) 110px minmax(150px,auto);gap:16px;align-items:center;padding:12px 20px}@media (max-width:640px){.fl-crow{grid-template-columns:48px minmax(0,1fr) auto}.fl-from{display:none}.fl-pmx{margin-left:12px;margin-right:12px}}
+.fl-prow,.fl-phead{display:grid;grid-template-columns:52px minmax(170px,1fr) minmax(520px,1.75fr);gap:14px;padding:12px 20px;align-items:start}.fl-phead{align-items:end}
+@media (max-width:1239px){.fl-prow{grid-template-columns:52px minmax(0,1fr);row-gap:8px}.fl-prow>.fl-pm{grid-column:1/-1}.fl-phead{grid-template-columns:minmax(0,1fr)}.fl-phead>:not(.fl-pm){display:none}}
+.fl-pm{min-width:0;overflow-x:auto}.fl-pm>*{min-width:480px}.fl-pmx{margin:0 20px 16px 84px}@media (max-width:1239px){.fl-pmx{margin-left:20px}}
+.fl-wrap{max-width:1240px;margin:0 auto;padding-left:32px;padding-right:32px}
+.fl-layout{display:grid;grid-template-columns:228px minmax(0,1fr);gap:28px;align-items:start}
+.fl-layout-full{grid-template-columns:minmax(0,1fr)}
+.fl-side{position:sticky;top:96px;max-height:calc(100vh - 110px);overflow-y:auto}
+@media (max-width:900px){.fl-layout{grid-template-columns:minmax(0,1fr)}.fl-side{position:static;max-height:none;background:var(--white);border:1px solid var(--ivory-300);border-radius:var(--radius-lg);padding:16px 18px}}
+@media (max-width:640px){.fl-crow{display:grid;grid-template-columns:48px minmax(0,1fr) 110px minmax(150px,auto);gap:16px;align-items:center;padding:12px 20px}@media (max-width:640px){.fl-crow{grid-template-columns:48px minmax(0,1fr) auto}.fl-from{display:none}.fl-pmx{margin-left:12px;margin-right:12px}}
+.fl-prow,.fl-phead{display:grid;grid-template-columns:52px minmax(170px,1fr) minmax(520px,1.75fr);gap:14px;padding:12px 20px;align-items:start}.fl-phead{align-items:end}
+@media (max-width:1239px){.fl-prow{grid-template-columns:52px minmax(0,1fr);row-gap:8px}.fl-prow>.fl-pm{grid-column:1/-1}.fl-phead{grid-template-columns:minmax(0,1fr)}.fl-phead>:not(.fl-pm){display:none}}
+.fl-pm{min-width:0;overflow-x:auto}.fl-pm>*{min-width:480px}.fl-pmx{margin:0 20px 16px 84px}@media (max-width:1239px){.fl-pmx{margin-left:20px}}
+.fl-wrap{padding-left:16px;padding-right:16px}}
+  image-slot, .slot-layer, .slot-cue { display: none !important; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/_ds_bundle.js"></script>
+<script type="text/babel" src="landing-components.jsx"></script>
+<script type="text/babel" src="portal-chrome.jsx"></script>
+<script type="text/babel" src="flower-data.jsx"></script>
+<script type="text/babel" src="purchase-matrix.jsx"></script>
+<script type="text/babel" src="flower-page.jsx"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+/* ============================================================
+   Open Fields Distribution — Spacing & layout tokens
+   8px base grid — guide §11
+   ============================================================ */
+:root {
+  --space-0:  0;
+  --space-1:  4px;   /* half-step */
+  --space-2:  8px;   /* base */
+  --space-3:  16px;
+  --space-4:  24px;
+  --space-5:  32px;
+  --space-6:  48px;
+  --space-7:  64px;
+  --space-8:  96px;
+  --space-9:  128px; /* section rhythm */
+
+  /* --- Layout --- */
+  --container-max: 1200px;
+  --container-narrow: 760px;   /* keep text blocks narrow & readable */
+  --gutter: var(--space-4);
+  --section-y: var(--space-8); /* generous vertical rhythm; airy layouts */
+
+  /* --- Component padding --- */
+  --pad-card:   var(--space-5); /* generous card padding */
+  --pad-input:  12px 16px;
+  --pad-btn:    12px 22px;
+  --pad-btn-sm: 8px 14px;
+  --pad-btn-lg: 16px 28px;
+}
