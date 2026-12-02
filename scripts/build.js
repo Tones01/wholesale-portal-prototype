@@ -26,3 +26,6 @@ for(const p of pages){
 }
 fs.copyFileSync(OUT+'/Wholesale Landing v2.html',OUT+'/index.html');
 console.log('built',pages.length,'pages,',jsx.length,'scripts');
+// Drop compiled scripts that no page loads, so unused source never gets published.
+const pagesHtml=fs.readdirSync(OUT).filter(f=>f.endsWith('.html')).map(f=>fs.readFileSync(path.join(OUT,f),'utf8')).join('\n');
+fs.readdirSync(OUT).filter(f=>f.endsWith('.js')).forEach(f=>{ if(!pagesHtml.includes('src="'+f+'"')) fs.unlinkSync(path.join(OUT,f)); });
