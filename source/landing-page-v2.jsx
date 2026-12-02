@@ -195,43 +195,118 @@ function ProducerGrid() {
 }
 
 /* ============ Product card + rail ============ */
-function ProductCardV2({ p, onAdd, density }) {
-  const [qty, setQty] = useState(0);
+/* ============ Store-grid ordering (one control everywhere: sizes x stores) ============ */
+const LAST_SIZE = { 'Prairie Haze': '3.5 g', 'Northern Lights': '7 g' };
+const slugify = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+function cardModel(p) {
+  const f = (window.FLOWER_SEED || []).find(x => x.name === p.name);
+  if (f) return { id: f.id, sku: f.sku, producer: f.producer, vs: f.variants.map(v => {
+    const eff = (v.your !== '' && !isNaN(Number(v.your))) ? Number(v.your) : Number(v.reg);
+    return { size: v.size, unit: eff, reg: Number(v.reg), perCase: v.cs, casePrice: Math.round(eff * v.cs * 100) / 100, stock: v.stock };
+  }) };
+  const m = /(\d+)\s*cs/.exec(p.stock || '');
+  return { id: 'lp-' + slugify(p.name), sku: skuOf(p), producer: p.brand, vs: [{ size: p.size, unit: p.unit, reg: p.unit, perCase: parseInt(p.caseSize, 10) || 0, casePrice: p.casePrice, stock: m ? Number(m[1]) : 60 }] };
+}
+const cellKey = (m, v, st) => m.id + '|' + v.size + '|' + st.id;
+
+function QtyCell({ id, label, value, onSet, inCart }) {
+  const set = n => onSet(Math.max(0, Math.round(Number(n) || 0)));
+  return React.createElement('div', { className: 'oc-cell' + (inCart ? ' oc-in' : '') },
+    React.createElement('label', { htmlFor: id, className: 'oc-lbl' },
+      inCart && React.createElement(Lu, { name: 'check', size: 11 }), React.createElement('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis' } }, label)),
+    React.createElement('div', { className: 'oc-box' },
+      React.createElement('button', { type: 'button', className: 'oc-btn', tabIndex: -1, 'aria-label': 'One fewer case for ' + label, onClick: () => set(value - 1) }, '−'),
+      React.createElement('input', { id, className: 'oc-in-put', type: 'text', inputMode: 'numeric', autoComplete: 'off', placeholder: '0', value: value ? String(value) : '',
+        onChange: e => set(e.target.value.replace(/\D/g, '')), onFocus: e => e.target.select(),
+        onKeyDown: e => { if (e.key === 'ArrowUp' || e.key === '+') { e.preventDefault(); set(value + 1); } if (e.key === 'ArrowDown' || e.key === '-') { e.preventDefault(); set(value - 1); } } }),
+      React.createElement('button', { type: 'button', className: 'oc-btn', tabIndex: -1, 'aria-label': 'One more case for ' + label, onClick: () => set(value + 1) }, '+')));
+}
+
+function ProductCardV2({ p, density }) {
+  const m = React.useMemo(() => cardModel(p), [p]);
+  const [lines] = useSharedLines();
+  const [store] = useOfStore();
+  const startIdx = Math.max(0, m.vs.findIndex(v => v.size === LAST_SIZE[p.name]));
+  const [vi, setVi] = useState(startIdx);
   const [hover, setHover] = useState(false);
-  const compact = density === 'compact';
+  const [note, setNote] = useState('');
+  const [said, setSaid] = useState('');
+  const v = m.vs[vi] || m.vs[0];
+  const stores = store ? OF_STORES.filter(st => st.id === store) : OF_STORES;
+  const q = (vv, st) => { const l = lines.find(x => x.p.key === cellKey(m, vv, st)); return l ? l.qty : 0; };
+  const sizeTotal = vv => OF_STORES.reduce((t, st) => t + q(vv, st), 0);
   const tagTone = { New: 'sage', Restock: 'dusty', Sale: 'ochre', Low: 'neutral' };
-  const low = p.stock.startsWith('Low');
+  const low = v.stock <= 8;
+  const compact = density === 'compact';
+  const tRef = React.useRef(null);
+  const flash = t => { setNote(t); clearTimeout(tRef.current); tRef.current = setTimeout(() => setNote(''), 2600); };
+  const lineFor = st => ({ p: { key: cellKey(m, v, st), store: st.id, sku: m.sku, brand: m.producer, name: p.name + ' · ' + v.size, cat: p.cat, casePrice: v.casePrice } });
+  function setCell(st, n) {
+    const others = OF_STORES.reduce((t, s) => t + (s.id === st.id ? 0 : q(v, s)), 0);
+    const val = Math.min(n, Math.max(0, v.stock - others));
+    if (val < n) flash('Only ' + v.stock + ' cases left across your stores');
+    ofCartSetQty(lineFor(st), val);
+    setSaid(val ? val + (val === 1 ? ' case' : ' cases') + ' of ' + p.name + ' ' + v.size + ' for ' + st.name + ' in your cart' : p.name + ' ' + v.size + ' removed for ' + st.name);
+  }
+  const firstFilled = OF_STORES.find(st => q(v, st) > 0);
+  const canCopy = !store && firstFilled && OF_STORES.some(st => q(v, st) !== q(v, firstFilled));
+  function copyAll() {
+    const want = q(v, firstFilled), per = Math.min(want, Math.floor(v.stock / OF_STORES.length));
+    if (per < want) flash('Only ' + v.stock + ' cases left, so each store gets ' + per);
+    OF_STORES.forEach(st => ofCartSetQty(lineFor(st), per));
+    setSaid(per + ' cases of ' + p.name + ' ' + v.size + ' for every store');
+  }
+  const fid = 'oc-' + m.id + '-' + slugify(v.size);
   return React.createElement('div', {
     onMouseEnter: () => setHover(true), onMouseLeave: () => setHover(false),
     style: { ...card, overflow: 'hidden', display: 'flex', flexDirection: compact ? 'row' : 'column', transition: 'box-shadow 200ms, transform 200ms', boxShadow: hover ? 'var(--shadow-md)' : 'none', transform: hover ? 'translateY(-2px)' : 'none' },
   },
     React.createElement('div', { style: { position: 'relative', width: compact ? 120 : 'auto', flex: 'none', borderRight: compact ? '1px solid var(--ivory-200)' : 'none' } },
-      React.createElement('div', { style: { position: 'relative', aspectRatio: compact ? undefined : '1 / 1', height: compact ? '100%' : 'auto', minHeight: compact ? 170 : undefined } },
-        React.createElement(ProductImage, { cat: p.cat, ratio: '1 / 1', height: '100%' }),
-        React.createElement('div', { className: 'slot-layer', style: { position: 'absolute', inset: 0, background: (CAT_META[p.cat] || CAT_META.Flower).tint } },
-          React.createElement('image-slot', { id: slotId(p), shape: 'rect', fit: 'contain', placeholder: 'Drop packshot' })),
-        React.createElement('span', { className: 'slot-cue', style: { position: 'absolute', right: 10, bottom: 10, alignItems: 'center', gap: 5, height: 22, padding: '0 8px', borderRadius: 999, background: 'rgba(255,255,255,0.85)', border: '1px solid var(--ivory-300)', fontSize: 11, fontWeight: 500, color: 'var(--text-muted)', pointerEvents: 'none' } }, React.createElement(Lu, { name: 'plus', size: 11 }), 'Packshot')),
+      React.createElement('div', { style: { position: 'relative', aspectRatio: compact ? undefined : '4 / 3', height: compact ? '100%' : 'auto', minHeight: compact ? 170 : undefined } },
+        React.createElement(ProductImage, { cat: p.cat, ratio: '4 / 3', height: '100%' })),
       p.tag && React.createElement('div', { style: { position: 'absolute', top: 10, right: 10 } }, React.createElement(OFds.Badge, { tone: tagTone[p.tag] || 'forest', variant: 'solid', style: { fontSize: 11 } }, p.tag))),
     React.createElement('div', { style: { padding: compact ? 14 : 16, display: 'flex', flexDirection: 'column', gap: 5, flex: 1, minWidth: 0 } },
       React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8 } },
         React.createElement('div', { className: 'of-eyebrow', style: { fontSize: 11 } }, p.brand),
-        React.createElement('span', { style: { fontSize: 11, color: 'var(--text-caption)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, skuOf(p))),
+        React.createElement('span', { style: { fontSize: 11, color: 'var(--text-caption)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, m.sku)),
       React.createElement('div', { style: { fontWeight: 500, fontSize: 16, lineHeight: 1.2, color: 'var(--forest)', letterSpacing: '-0.01em' } }, p.name),
       React.createElement('div', { style: { fontSize: 12.5, color: 'var(--text-muted)', display: 'flex', gap: '2px 8px', flexWrap: 'wrap', lineHeight: 1.5, whiteSpace: 'nowrap' } },
-        [(CAT_META[p.cat] || {}).label || p.cat, p.strain, 'THC ' + p.thc, p.size].map((s, i) => React.createElement(React.Fragment, { key: i }, i > 0 && React.createElement('span', { style: { color: 'var(--ivory-300)' } }, '\u00b7'), React.createElement('span', null, s)))),
+        [(CAT_META[p.cat] || {}).label || p.cat, p.strain, 'THC ' + p.thc].concat(m.vs.length > 1 ? [] : [v.size]).map((t, i) => React.createElement(React.Fragment, { key: i }, i > 0 && React.createElement('span', { style: { color: 'var(--ivory-300)' } }, '·'), React.createElement('span', null, t)))),
+      m.vs.length > 1 && React.createElement('div', { role: 'group', 'aria-label': 'Size', style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 } },
+        m.vs.map((vv, i) => { const on = i === vi, n = sizeTotal(vv);
+          return React.createElement('button', { key: vv.size, type: 'button', 'aria-pressed': on, onClick: () => setVi(i), className: 'oc-chip' + (on ? ' on' : '') },
+            vv.size, n > 0 && React.createElement('span', { className: 'oc-badge', 'aria-label': n + ' cases in cart' }, n)); })),
+      m.vs.length > 1 && LAST_SIZE[p.name] && React.createElement('div', { style: { fontSize: 11.5, color: 'var(--text-muted)' } }, 'Opened on ' + LAST_SIZE[p.name] + ', your last order'),
       React.createElement('div', { style: { marginTop: 'auto', paddingTop: 12, borderTop: '1px solid var(--ivory-200)', display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'end', gap: 8 } },
         React.createElement('div', null,
-          React.createElement('div', { style: { display: 'flex', alignItems: 'baseline', gap: 6 } },
-            React.createElement('span', { style: { fontSize: 21, fontWeight: 400, color: 'var(--forest)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' } }, money(p.casePrice)),
-            React.createElement('span', { style: { fontSize: 12, color: 'var(--text-muted)' } }, '/ case')),
-          React.createElement('div', { style: { fontSize: 12, color: 'var(--text-caption)', fontVariantNumeric: 'tabular-nums' } }, money(p.unit) + ' / unit \u00b7 ' + p.caseSize)),
+          React.createElement('div', { style: { display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' } },
+            React.createElement('span', { style: { fontSize: 21, fontWeight: 400, color: 'var(--forest)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' } }, money(v.casePrice)),
+            React.createElement('span', { style: { fontSize: 12, color: 'var(--text-muted)' } }, '/ case'),
+            v.unit < v.reg && React.createElement('span', { style: { fontSize: 11, fontWeight: 600, color: 'var(--ochre-600)' } }, 'Your price')),
+          React.createElement('div', { style: { fontSize: 12, color: 'var(--text-caption)', fontVariantNumeric: 'tabular-nums' } }, money(v.unit) + ' / unit · ' + v.perCase + ' / case')),
         React.createElement('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 500, color: low ? 'var(--ochre-600)' : 'var(--status-positive)', whiteSpace: 'nowrap' } },
-          React.createElement('span', { style: { width: 6, height: 6, borderRadius: '50%', background: 'currentColor' } }), p.stock)),
-      React.createElement('div', { style: { marginTop: 10, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
-        React.createElement(Stepper, { value: qty, onChange: setQty, size: 'sm' }),
-        React.createElement(OFds.Button, { variant: 'primary', size: 'sm', style: { flex: '1 1 110px', minWidth: 0, justifyContent: 'center', whiteSpace: 'nowrap' }, onClick: () => onAdd(p, Math.max(1, qty)) }, 'Add to order')),
+          React.createElement('span', { style: { width: 6, height: 6, borderRadius: '50%', background: 'currentColor' } }), low ? 'Low · ' + v.stock + ' cs' : v.stock + ' cs in stock')),
+      React.createElement('div', { className: 'oc-grid', style: { gridTemplateColumns: 'repeat(' + stores.length + ', minmax(0, 1fr))' } },
+        stores.map(st => React.createElement(QtyCell, { key: st.id, id: fid + '-' + st.id, label: stores.length === 1 ? 'Cases for ' + st.name : st.name, value: q(v, st), inCart: q(v, st) > 0, onSet: n => setCell(st, n) }))),
+      (note || canCopy) && React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, minHeight: 22 } },
+        note ? React.createElement('span', { role: 'status', style: { fontSize: 12, color: 'var(--ochre-600)', fontWeight: 500 } }, note) : React.createElement('span'),
+        canCopy && React.createElement('button', { type: 'button', className: 'oc-copy', onClick: copyAll }, 'Copy ' + firstFilled.name + ' to all stores')),
+      React.createElement('span', { className: 'oc-sr', 'aria-live': 'polite' }, said),
     ),
   );
+}
+
+function OrderingFor() {
+  const [store, setStore] = useOfStore();
+  const opts = [[null, 'All stores']].concat(OF_STORES.map(st => [st.id, st.name]));
+  return React.createElement('section', { style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px 28px' } },
+    React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: '14px 18px', border: '1px solid var(--ivory-300)', borderRadius: 'var(--radius-md)', background: 'var(--ivory)' } },
+      React.createElement('span', { style: { fontSize: 13.5, fontWeight: 600, color: 'var(--forest)' } }, 'Ordering for'),
+      React.createElement('div', { role: 'radiogroup', 'aria-label': 'Ordering for', style: { display: 'inline-flex', gap: 2, padding: 3, borderRadius: 8, background: 'var(--ivory-200)' } },
+        opts.map(([id, name]) => { const on = store === id;
+          return React.createElement('button', { key: name, type: 'button', role: 'radio', 'aria-checked': on, onClick: () => setStore(id), style: { height: 32, padding: '0 14px', border: 'none', borderRadius: 6, cursor: 'pointer', font: 'inherit', fontSize: 13.5, fontWeight: on ? 600 : 500, background: on ? 'var(--white)' : 'transparent', color: 'var(--forest)', boxShadow: on ? '0 1px 2px rgba(13,33,27,0.12)' : 'none' } }, name); })),
+      React.createElement('span', { style: { fontSize: 13, color: 'var(--text-muted)', flex: '1 1 260px' } },
+        store ? 'Every product shows one box for this store.' : 'Every product shows a box per store.', ' Type a case count and it goes straight to your cart. Tab moves to the next box.')));
 }
 
 function Rail({ eyebrow, title, count, items, cols, density, onAdd }) {
@@ -240,7 +315,7 @@ function Rail({ eyebrow, title, count, items, cols, density, onAdd }) {
   return React.createElement('section', { style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px 64px' } },
     React.createElement(RailHeadV2, { eyebrow, title, count, cta: 'View all' }),
     React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(' + n + ', 1fr)', gap: 16 } },
-      items.slice(0, n).map((p, i) => React.createElement(ProductCardV2, { key: i, p, onAdd, density })),
+      items.slice(0, n).map((p, i) => React.createElement(ProductCardV2, { key: i, p, density })),
     ),
   );
 }
@@ -251,20 +326,11 @@ function App() {
   const { accent, cols, density, heroScene } = t;
   const [shopOpen, setShopOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [lines, setLines] = useState([
-    { p: PRODUCTS[0], qty: 6 }, { p: PRODUCTS[2], qty: 4 }, { p: PRODUCTS[4], qty: 3 },
-  ]);
+  const [lines, setLines] = useSharedLines();
   const cartCount = lines.reduce((s, l) => s + l.qty, 0);
   const cartTotal = lines.reduce((s, l) => s + l.p.casePrice * l.qty, 0);
 
-  function addToOrder(p, qty) {
-    setLines(ls => {
-      const idx = ls.findIndex(l => l.p.name === p.name);
-      if (idx >= 0) return ls.map((l, i) => i === idx ? { ...l, qty: l.qty + qty } : l);
-      return [...ls, { p, qty }];
-    });
-    setCartOpen(true);
-  }
+
 
   return React.createElement(React.Fragment, null,
     React.createElement(TopBar, null),
@@ -274,11 +340,12 @@ function App() {
       React.createElement(FinderHero, { accent, scene: heroScene, onCart: () => setCartOpen(true) }),
       React.createElement(CategoryStrip, { onOpen: () => setShopOpen(true) }),
       React.createElement(CollectionsBand, null),
-      React.createElement(Rail, { eyebrow: 'Based on your last six orders', title: 'Reorder your regulars', count: '48 SKUs', items: PRODUCTS.slice(0, 4), cols, density, onAdd: addToOrder }),
+      React.createElement(OrderingFor, null),
+      React.createElement(Rail, { eyebrow: 'Based on your last six orders', title: 'Reorder your regulars', count: '48 SKUs', items: PRODUCTS.slice(0, 4), cols, density }),
       React.createElement(ProducerGrid, null),
       React.createElement(PromoBanner, { accent }),
-      React.createElement(Rail, { eyebrow: 'Just landed', title: 'New this week', count: '37 SKUs', items: PRODUCTS.slice(4, 8), cols, density, onAdd: addToOrder }),
-      React.createElement(Rail, { eyebrow: 'Limited time \u00b7 ends Friday', title: 'On sale', count: '21 SKUs', items: PRODUCTS.slice(1, 5), cols, density, onAdd: addToOrder }),
+      React.createElement(Rail, { eyebrow: 'Just landed', title: 'New this week', count: '37 SKUs', items: PRODUCTS.slice(4, 8), cols, density }),
+      React.createElement(Rail, { eyebrow: 'Limited time \u00b7 ends Friday', title: 'On sale', count: '21 SKUs', items: PRODUCTS.slice(1, 5), cols, density }),
     ),
     React.createElement(Footer, null),
     React.createElement(CartDrawer, { open: cartOpen, onClose: () => setCartOpen(false), lines, setLines }),

@@ -301,7 +301,7 @@ function AccountPage() {
   const [qtys, setQtys] = useState({});
   const [shopOpen, setShopOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [lines, setLines] = useState(() => [pmLine(FLOWER_SEED[1], FLOWER_SEED[1].variants[0], 6, PM_STORES[0]), { p:{ ...PRODUCTS[2], key:'lp2' }, qty:4 }]);
+  const [lines, setLines] = useSharedLines();
   const cartCount = lines.reduce((s, l) => s + l.qty, 0), cartTotal = lines.reduce((s, l) => s + l.p.casePrice * l.qty, 0);
   const setQty = (p, v, st, n) => setQtys(q => pmSet(q, p, v, st, n));
   const sum = pmSummary(qtys, FLOWER_SEED);

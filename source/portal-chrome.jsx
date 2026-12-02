@@ -30,6 +30,53 @@ function useOfStore() {
   }, []);
   return [store, ofSetStore];
 }
+/* ============ Shared cart (one cart across every page, saved in this browser) ============ */
+const OF_CART_KEY = 'of-cart-v1';
+let ofCartMem = null;
+function ofCartGet() {
+  if (ofCartMem === null) { try { const v = JSON.parse(localStorage.getItem(OF_CART_KEY) || '[]'); ofCartMem = Array.isArray(v) ? v : []; } catch (e) { ofCartMem = []; } }
+  return ofCartMem;
+}
+function ofCartSet(next) {
+  ofCartMem = next.filter(l => l && l.p && l.qty > 0);
+  try { localStorage.setItem(OF_CART_KEY, JSON.stringify(ofCartMem)); } catch (e) {}
+  window.dispatchEvent(new CustomEvent('of-cart-change'));
+}
+function useSharedLines() {
+  const [lines, setL] = React.useState(ofCartGet);
+  React.useEffect(() => {
+    const h = () => setL(ofCartGet());
+    const s = e => { if (e.key === OF_CART_KEY) { ofCartMem = null; h(); } };
+    window.addEventListener('of-cart-change', h); window.addEventListener('storage', s);
+    return () => { window.removeEventListener('of-cart-change', h); window.removeEventListener('storage', s); };
+  }, []);
+  const set = React.useCallback(u => ofCartSet(typeof u === 'function' ? u(ofCartGet()) : u), []);
+  return [lines, set];
+}
+// Set one cart line to an exact quantity (0 removes it). Used by live-entry cells.
+function ofCartSetQty(line, qty) {
+  const cur = ofCartGet(), i = cur.findIndex(l => l.p.key === line.p.key);
+  const next = [...cur];
+  if (i >= 0) next[i] = { ...next[i], qty }; else next.push({ ...line, qty });
+  ofCartSet(next);
+}
+function ofCartQty(key) { const l = ofCartGet().find(x => x.p.key === key); return l ? l.qty : 0; }
+const OF_ORDERS_KEY = 'of-orders-v1';
+function ofSubmitOrders(lines) {
+  const groups = OF_STORES.map(st => ({ st, lines: lines.filter(l => l.p.store === st.id) })).filter(g => g.lines.length);
+  const loose = lines.filter(l => !OF_STORES.some(st => st.id === l.p.store));
+  if (loose.length) groups.push({ st: OF_STORES[0], lines: loose });
+  let prev = []; try { prev = JSON.parse(localStorage.getItem(OF_ORDERS_KEY) || '[]'); } catch (e) {}
+  let seq = 58300 + prev.length;
+  const now = Date.now();
+  const orders = groups.map(g => ({ id: 'OF-' + (++seq), store: g.st.id, storeName: g.st.name, city: g.st.city, at: now,
+    lines: g.lines.map(l => ({ name: l.p.name, brand: l.p.brand, sku: l.p.sku || '', qty: l.qty, casePrice: l.p.casePrice })),
+    total: g.lines.reduce((s, l) => s + l.p.casePrice * l.qty, 0) }));
+  try { localStorage.setItem(OF_ORDERS_KEY, JSON.stringify([...orders, ...prev].slice(0, 30))); } catch (e) {}
+  ofCartSet([]);
+  return orders;
+}
+
 function TopBar() {
   const [store, setStore] = useOfStore();
   const [open, setOpen] = React.useState(false);
@@ -69,6 +116,19 @@ function TopBar() {
   );
 }
 
+function CartButton({ onCart, cartCount, children }) {
+  const [bump, setBump] = React.useState(false);
+  const first = React.useRef(true);
+  React.useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    setBump(true); const t = setTimeout(() => setBump(false), 450); return () => clearTimeout(t);
+  }, [cartCount]);
+  return React.createElement('button', {
+    onClick: onCart, 'aria-label': 'Open cart, ' + cartCount + ' cases',
+    style: { display: 'inline-flex', alignItems: 'center', gap: 10, height: 44, padding: '0 18px', border: 'none', borderRadius: 'var(--radius-md)', cursor: 'pointer', background: bump ? 'var(--sage-600, #4F6B5A)' : 'var(--forest)', color: 'var(--ivory)', fontFamily: 'var(--font-sans)', fontSize: 14, transform: bump ? 'scale(1.06)' : 'scale(1)', transition: 'transform 200ms cubic-bezier(0.22,0.61,0.36,1), background 200ms' },
+  }, children);
+}
+
 function Header({ shopOpen, setShopOpen, cartCount, cartTotal, onCart }) {
   return React.createElement('header', { style: { position: 'sticky', top: 0, zIndex: 40, background: 'rgba(255,255,255,0.82)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', borderBottom: '1px solid var(--ivory-300)' } },
     React.createElement('div', { style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px', height: 76, display: 'flex', alignItems: 'center', gap: 28 } },
@@ -92,10 +152,7 @@ function Header({ shopOpen, setShopOpen, cartCount, cartTotal, onCart }) {
         React.createElement(Lu, { name: 'reorder', size: 18 }), React.createElement('span', { className: 'hdr-label' }, 'Reorder')),
       React.createElement('a', { href: 'Account.html', style: { display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500, color: 'var(--forest)' } },
         React.createElement(Lu, { name: 'user', size: 18 }), React.createElement('span', { className: 'hdr-label' }, 'Account')),
-      React.createElement('button', {
-        onClick: onCart,
-        style: { display: 'inline-flex', alignItems: 'center', gap: 10, height: 44, padding: '0 18px', border: 'none', borderRadius: 'var(--radius-md)', cursor: 'pointer', background: 'var(--forest)', color: 'var(--ivory)', fontFamily: 'var(--font-sans)', fontSize: 14 },
-      },
+      React.createElement(CartButton, { onCart, cartCount },
         React.createElement(Lu, { name: 'bag', size: 18 }),
         React.createElement('span', { style: { fontWeight: 600 } }, cartCount),
         React.createElement('span', { style: { opacity: 0.5 } }, '·'),
@@ -159,55 +216,77 @@ function MegaMenu({ open, onClose, accent }) {
 
 /* ============ Cart drawer ============ */
 function CartDrawer({ open, onClose, lines, setLines }) {
+  const [done, setDone] = React.useState(null);
+  React.useEffect(() => { if (!open) setDone(null); }, [open]);
   const subtotal = lines.reduce((s, l) => s + l.p.casePrice * l.qty, 0);
-  const MIN = 750;
-  const pct = Math.min(100, Math.round((subtotal / MIN) * 100));
+  const cases = lines.reduce((s, l) => s + l.qty, 0);
+  const groups = OF_STORES.map(st => ({ st, lines: lines.filter(l => l.p.store === st.id) })).filter(g => g.lines.length);
+  const loose = lines.filter(l => !OF_STORES.some(st => st.id === l.p.store));
+  if (loose.length) groups.push({ st: { id: 'x', name: 'No store picked', city: '' }, lines: loose });
+  const setQty = (key, q) => setLines(ls => ls.map(x => x.p.key === key ? { ...x, qty: q } : x));
+  const B = window.OpenFieldsDesignSystem_f61653;
+  const submit = () => setDone(ofSubmitOrders(lines));
   return React.createElement(React.Fragment, null,
-    React.createElement('div', { onClick: onClose, style: { position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(13,33,27,0.42)', backdropFilter: 'blur(2px)', WebkitBackdropFilter: 'blur(2px)', opacity: open ? 1 : 0, pointerEvents: open ? 'auto' : 'none', transition: 'opacity 260ms' } }),
+    React.createElement('div', { onClick: onClose, style: { position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(13,33,27,0.42)', backdropFilter: 'blur(2px)', WebkitBackdropFilter: 'blur(2px)', opacity: open ? 1 : 0, pointerEvents: open ? 'auto' : 'none', transition: 'opacity 240ms' } }),
     React.createElement('aside', {
+      'aria-label': 'Your order', 'aria-hidden': !open,
       style: {
-        position: 'fixed', top: 0, right: 0, height: '100%', width: 420, zIndex: 51, background: 'var(--white)',
+        position: 'fixed', top: 0, right: 0, height: '100%', width: 440, maxWidth: '100vw', zIndex: 51, background: 'var(--white)',
         boxShadow: open ? '-18px 0 48px rgba(13,33,27,0.16)' : 'none', visibility: open ? 'visible' : 'hidden', display: 'flex', flexDirection: 'column',
         transform: open ? 'translateX(0)' : 'translateX(100%)', transition: 'transform 300ms cubic-bezier(0.22,0.61,0.36,1)',
       },
     },
       React.createElement('div', { style: { padding: '24px 24px 18px', borderBottom: '1px solid var(--ivory-200)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' } },
         React.createElement('div', null,
-          React.createElement('div', { className: 'of-eyebrow' }, 'Your order'),
-          React.createElement('div', { style: { fontFamily: 'var(--font-sans)', fontWeight: 300, fontSize: 26, letterSpacing: '-0.02em', color: 'var(--forest)', marginTop: 6 } }, lines.reduce((s, l) => s + l.qty, 0) + ' cases · ' + money(subtotal)),
+          React.createElement('div', { className: 'of-eyebrow' }, done ? 'Orders submitted' : 'Your order'),
+          React.createElement('div', { style: { fontFamily: 'var(--font-sans)', fontWeight: 300, fontSize: 26, letterSpacing: '-0.02em', color: 'var(--forest)', marginTop: 6 } },
+            done ? done.length + (done.length === 1 ? ' order' : ' orders') + ' sent' : cases + ' cases · ' + money(subtotal)),
+          !done && groups.length > 0 && React.createElement('div', { style: { fontSize: 12.5, color: 'var(--text-muted)', marginTop: 4 } },
+            groups.length + (groups.length === 1 ? ' store' : ' stores') + ' · one order per store on submit'),
         ),
-        React.createElement('button', { onClick: onClose, style: { border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--forest)', padding: 4 } }, React.createElement(Lu, { name: 'x', size: 22 })),
+        React.createElement('button', { onClick: onClose, 'aria-label': 'Close cart', style: { border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--forest)', padding: 4 } }, React.createElement(Lu, { name: 'x', size: 22 })),
       ),
-      // min progress
-      React.createElement('div', { style: { padding: '16px 24px', borderBottom: '1px solid var(--ivory-200)' } },
-        React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 12.5, color: 'var(--text-muted)', marginBottom: 8 } },
-          React.createElement('span', null, money(MIN) + ' order minimum'),
-          React.createElement('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 5, color: pct >= 100 ? 'var(--status-positive)' : 'var(--ochre-600)', fontWeight: 500 } }, pct >= 100 ? React.createElement(Lu, { name: 'check', size: 14 }) : null, pct >= 100 ? 'Minimum met' : money(MIN - subtotal) + ' to go'),
-        ),
-        React.createElement('div', { style: { height: 5, borderRadius: 3, background: 'var(--ivory-200)', overflow: 'hidden' } },
-          React.createElement('div', { style: { width: pct + '%', height: '100%', background: pct >= 100 ? 'var(--status-positive)' : 'var(--ochre)', transition: 'width 300ms' } })),
-      ),
-      React.createElement('div', { style: { flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 18 } },
-        lines.map((l, i) => React.createElement('div', { key: i, style: { display: 'grid', gridTemplateColumns: '64px 1fr', gap: 14 } },
-          React.createElement('div', { style: { borderRadius: 'var(--radius-md)', overflow: 'hidden' } }, React.createElement(ProductImage, { cat: l.p.cat, ratio: '1 / 1' })),
-          React.createElement('div', null,
-            React.createElement('div', { className: 'of-eyebrow', style: { fontSize: 10.5 } }, l.p.brand),
-            React.createElement('div', { style: { fontFamily: 'var(--font-sans)', fontWeight: 500, fontSize: 14.5, color: 'var(--forest)', margin: '2px 0 8px' } }, l.p.name),
-            React.createElement('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
-              React.createElement(Stepper, { value: l.qty, onChange: (q) => setLines(ls => ls.map((x, j) => j === i ? { ...x, qty: q } : x).filter(x => x.qty > 0)), size: 'sm' }),
-              React.createElement('div', { style: { fontFamily: 'var(--font-sans)', fontWeight: 300, fontSize: 18, color: 'var(--forest)', fontVariantNumeric: 'tabular-nums' } }, money(l.p.casePrice * l.qty)),
-            ),
+      done
+        ? React.createElement('div', { style: { flex: 1, overflowY: 'auto', padding: 24, display: 'flex', flexDirection: 'column', gap: 12 } },
+            React.createElement('p', { style: { margin: '0 0 4px', fontSize: 14, color: 'var(--text-body)', lineHeight: 1.55 } }, 'Each store gets its own order, delivery and invoice. Your rep can see them now in the order queue.'),
+            done.map(o => React.createElement('div', { key: o.id, style: { border: '1px solid var(--ivory-200)', borderRadius: 'var(--radius-md)', padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 } },
+              React.createElement('div', null,
+                React.createElement('div', { style: { fontWeight: 600, color: 'var(--forest)', fontSize: 15 } }, o.storeName),
+                React.createElement('div', { style: { fontSize: 12.5, color: 'var(--text-muted)' } }, o.id + ' · ' + o.lines.reduce((s, l) => s + l.qty, 0) + ' cases')),
+              React.createElement('div', { style: { fontWeight: 600, color: 'var(--forest)', fontVariantNumeric: 'tabular-nums' } }, money(o.total)))),
+            React.createElement('a', { href: 'Order Queue.html', style: { fontSize: 13.5, fontWeight: 600, marginTop: 6 } }, 'See them in the back-office order queue →'),
+          )
+        : React.createElement('div', { style: { flex: 1, overflowY: 'auto', padding: '8px 20px 20px', display: 'flex', flexDirection: 'column', gap: 6 } },
+            groups.map(g => React.createElement('section', { key: g.st.id, 'aria-label': g.st.name },
+              React.createElement('div', { style: { position: 'sticky', top: 0, background: 'var(--white)', zIndex: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '14px 4px 8px', borderBottom: '1px solid var(--ivory-200)' } },
+                React.createElement('div', null,
+                  React.createElement('span', { style: { fontWeight: 600, fontSize: 15, color: 'var(--forest)' } }, g.st.name),
+                  g.st.city && React.createElement('span', { style: { fontSize: 12.5, color: 'var(--text-muted)', marginLeft: 6 } }, g.st.city + ', SK')),
+                React.createElement('span', { style: { fontSize: 13, fontWeight: 600, color: 'var(--forest)', fontVariantNumeric: 'tabular-nums' } }, g.lines.reduce((s, l) => s + l.qty, 0) + ' cs · ' + money(g.lines.reduce((s, l) => s + l.p.casePrice * l.qty, 0)))),
+              g.lines.map(l => React.createElement('div', { key: l.p.key, style: { display: 'grid', gridTemplateColumns: '44px 1fr auto', gap: 12, alignItems: 'center', padding: '10px 4px', borderBottom: '1px solid var(--ivory-100, #F6F3EC)' } },
+                React.createElement('div', { style: { borderRadius: 'var(--radius-sm, 6px)', overflow: 'hidden', width: 44, height: 44 } }, React.createElement(ProductImage, { cat: l.p.cat, ratio: '1 / 1' })),
+                React.createElement('div', { style: { minWidth: 0 } },
+                  React.createElement('div', { className: 'of-eyebrow', style: { fontSize: 10, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, l.p.brand),
+                  React.createElement('div', { style: { fontWeight: 500, fontSize: 14, color: 'var(--forest)', lineHeight: 1.3 } }, l.p.name),
+                  React.createElement('div', { style: { fontSize: 12, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' } }, money(l.p.casePrice) + ' / case')),
+                React.createElement('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 } },
+                  React.createElement(Stepper, { value: l.qty, onChange: q => setQty(l.p.key, q), size: 'sm' }),
+                  React.createElement('span', { style: { fontSize: 13, fontWeight: 600, color: 'var(--forest)', fontVariantNumeric: 'tabular-nums' } }, money(l.p.casePrice * l.qty))),
+              )),
+            )),
+            lines.length === 0 && React.createElement('div', { style: { textAlign: 'center', color: 'var(--text-muted)', fontSize: 14, padding: '48px 12px', lineHeight: 1.6 } }, 'Your order is empty. Type a case count on any product and it lands here, grouped by store.'),
           ),
-        )),
-        lines.length === 0 && React.createElement('div', { style: { textAlign: 'center', color: 'var(--text-muted)', fontSize: 14, padding: '40px 0' } }, 'Your order is empty.'),
-      ),
       React.createElement('div', { style: { padding: 24, borderTop: '1px solid var(--ivory-200)', background: 'var(--ivory-200)' } },
-        React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 14, marginBottom: 6 } },
-          React.createElement('span', { style: { color: 'var(--text-muted)' } }, 'Subtotal'),
-          React.createElement('span', { style: { fontWeight: 600, color: 'var(--forest)', fontVariantNumeric: 'tabular-nums' } }, money(subtotal))),
-        React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--text-muted)', marginBottom: 16 } },
-          React.createElement(Lu, { name: 'clock', size: 14 }), 'Estimated delivery Thursday, Jun 11'),
-        React.createElement(window.OpenFieldsDesignSystem_f61653.Button, { variant: 'primary', size: 'lg', fullWidth: true, disabled: subtotal < MIN, iconRight: React.createElement(Lu, { name: 'arrowR', size: 19 }) }, 'Review & check out'),
+        done
+          ? React.createElement(B.Button, { variant: 'primary', size: 'lg', fullWidth: true, onClick: onClose }, 'Keep shopping')
+          : React.createElement(React.Fragment, null,
+              React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 14, marginBottom: 6 } },
+                React.createElement('span', { style: { color: 'var(--text-muted)' } }, 'Subtotal, before tax and excise'),
+                React.createElement('span', { style: { fontWeight: 600, color: 'var(--forest)', fontVariantNumeric: 'tabular-nums' } }, money(subtotal))),
+              React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--text-muted)', marginBottom: 16 } },
+                React.createElement(Lu, { name: 'clock', size: 14 }), 'No order minimum · Net 30 · ships on each store’s next route'),
+              React.createElement(B.Button, { variant: 'primary', size: 'lg', fullWidth: true, disabled: !lines.length, onClick: submit, iconRight: React.createElement(Lu, { name: 'arrowR', size: 19 }) },
+                groups.length > 1 ? 'Submit ' + groups.length + ' orders' : 'Submit order')),
       ),
     ),
   );
@@ -228,4 +307,4 @@ function Footer() {
   );
 }
 
-Object.assign(window, { CATEGORIES, OF_STORES, ofGetStore, ofSetStore, useOfStore, TopBar, Header, MegaMenu, CartDrawer, Footer });
+Object.assign(window, { CATEGORIES, OF_STORES, ofGetStore, ofSetStore, useOfStore, useSharedLines, ofCartSetQty, ofCartQty, ofCartGet, ofSubmitOrders, TopBar, Header, MegaMenu, CartDrawer, Footer });

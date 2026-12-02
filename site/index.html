@@ -39,6 +39,21 @@
     color: var(--text-muted);
   }
   image-slot, .slot-layer, .slot-cue { display: none !important; }
+  .oc-grid{display:grid;gap:8px;margin-top:12px}
+  .oc-lbl{display:flex;align-items:center;gap:2px;height:15px;font-size:11px;font-weight:500;color:var(--text-muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .oc-lbl svg{flex:none}
+  .oc-in .oc-lbl{color:var(--forest);font-weight:600}
+  .oc-box{position:relative;display:flex;align-items:stretch;height:36px;border:1px solid var(--ivory-300);border-radius:var(--radius-md);background:var(--white);transition:border-color 160ms,background 160ms,box-shadow 160ms}
+  .oc-box:focus-within{border-color:var(--forest);box-shadow:0 0 0 3px rgba(13,33,27,.12)}
+  .oc-in .oc-box{background:var(--sage-100,#E7EDE4);border-color:var(--sage-600,#4F6B5A)}
+  .oc-in-put{flex:1;min-width:0;width:100%;border:none;background:transparent;text-align:center;font:inherit;font-size:15px;font-weight:600;color:var(--forest);font-variant-numeric:tabular-nums;outline:none;padding:0}
+  .oc-btn{flex:none;width:0;overflow:hidden;border:none;background:transparent;color:var(--forest);font-size:16px;cursor:pointer;opacity:0;transition:width 140ms,opacity 140ms;padding:0}
+  .oc-box:hover .oc-btn,.oc-box:focus-within .oc-btn{width:24px;opacity:1}
+  .oc-chip{height:28px;padding:0 12px;border:1px solid var(--ivory-300);border-radius:999px;background:var(--white);color:var(--forest);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .oc-chip.on{background:var(--forest);border-color:var(--forest);color:var(--ivory);font-weight:600}
+  .oc-badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ochre,#D8A94A);color:var(--forest);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  .oc-copy{border:none;background:transparent;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--forest);cursor:pointer;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+  .oc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 <script>document.addEventListener("error",function(t){t.target&&"IMG"===t.target.tagName&&(t.target.style.visibility="hidden")},!0);</script>
 </head>
@@ -51,6 +66,7 @@
 <script src="/tweaks-panel.js"></script>
 <script src="/landing-components.js"></script>
 <script src="/portal-chrome.js"></script>
+<script src="/flower-data.js"></script>
 <script src="/landing-page-v2.js"></script>
 <script src="/proto-nav.js"></script>
 </body>

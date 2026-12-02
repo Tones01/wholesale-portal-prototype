@@ -97,10 +97,20 @@ const RAW = [
   { id: 'OF-24817', store: 'Selkirk Cannabis', city: 'Selkirk, MB',              banner: null,                      crsa: 'CRSA-MB-30150', ts: 'Jun 10, 2026 · 2:38 PM',  date: '2026-06-10', status: 'Confirmed', d365: 'SO-118388', lines: [[2,40],[8,24],[5,20]] },
   { id: 'OF-24816', store: 'Prairie Rose Cannabis', city: 'Regina South, SK',    banner: 'Prairie Rose Group',      crsa: 'CRSA-SK-22042', ts: 'Jun 10, 2026 · 9:11 AM',  date: '2026-06-10', status: 'Confirmed', d365: 'SO-118360', lines: [[0,24],[4,40],[6,20],[9,40]] },
 ];
-const SEED = RAW.map(o => {
+// Orders a buyer submitted from the retailer side of this prototype (saved in this browser).
+const LIVE = (() => {
+  let list = []; try { list = JSON.parse(localStorage.getItem('of-orders-v1') || '[]'); } catch (e) {}
+  return list.map(o => {
+    const d = new Date(o.at);
+    const ts = d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }) + ' \u00b7 ' + d.toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' });
+    const lineItems = o.lines.map(l => ({ sku: l.sku || '', name: l.brand + ' \u2014 ' + l.name, cs: 'per case', qty: l.qty, price: l.casePrice, total: +(l.qty * l.casePrice).toFixed(2) }));
+    return { id: o.id, store: 'Prairie Rose Cannabis \u00b7 ' + o.storeName, city: o.city + ', SK', banner: 'Prairie Rose Group', crsa: 'CRSA-SK-22041', ts, date: d.toISOString().slice(0, 10), status: 'Submitted', d365: '', lineItems, nLines: lineItems.length, total: +lineItems.reduce((s, l) => s + l.total, 0).toFixed(2), live: true };
+  });
+})();
+const SEED = [...LIVE, ...RAW.map(o => {
   const lines = buildLines(o.lines);
   return { ...o, lineItems: lines, nLines: lines.length, total: +lines.reduce((s, l) => s + l.total, 0).toFixed(2) };
-});
+})];
 
 /* ----------------------------- CSV download ----------------------------- */
 function downloadCSV(order) {

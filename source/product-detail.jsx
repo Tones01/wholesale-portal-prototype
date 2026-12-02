@@ -40,7 +40,7 @@ function ProductDetail() {
   const [img, setImg] = useState(0);
   const [shopOpen, setShopOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [lines, setLines] = useState(() => [pmLine(FLOWER_SEED[1], FLOWER_SEED[1].variants[0], 6, PM_STORES[0]), { p:{ ...PRODUCTS[2], key:'lp2' }, qty:4 }, { p:{ ...PRODUCTS[4], key:'lp4' }, qty:3 }]);
+  const [lines, setLines] = useSharedLines();
   const v = p.variants[vi];
   const unit = pdEff(v), g = GRAMS[v.size] || 0, upc = pdUpc(p, vi);
   const low = v.stock <= 8;

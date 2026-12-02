@@ -7,7 +7,7 @@ const PM_STORES = [
 const pmEff = v => (v.your !== '' && !isNaN(Number(v.your))) ? Number(v.your) : Number(v.reg);
 const pmHasYour = v => v.your !== '' && !isNaN(Number(v.your)) && Number(v.your) < Number(v.reg);
 const pmKey = (p, v, st) => p.id + '|' + v.size + '|' + st.id;
-const pmLine = (p, v, qty, st) => ({ p:{ key:pmKey(p, v, st), brand:p.producer + ' · ' + st.name, name:`${p.name} · ${v.size}`, cat:'Flower', casePrice:Math.round(pmEff(v) * v.cs * 100) / 100 }, qty });
+const pmLine = (p, v, qty, st) => ({ p:{ key:pmKey(p, v, st), store:st.id, sku:p.sku, brand:p.producer, name:`${p.name} · ${v.size}`, cat:'Flower', casePrice:Math.round(pmEff(v) * v.cs * 100) / 100 }, qty });
 const PM_COLS = `minmax(72px,1fr) minmax(80px,1fr) repeat(${PM_STORES.length},minmax(68px,84px)) minmax(76px,0.9fr)`;
 
 function pmSet(qtys, p, v, st, n) {

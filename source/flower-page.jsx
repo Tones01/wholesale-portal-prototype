@@ -105,10 +105,7 @@ function FlowerPage() {
   const [showFilters, setShowFilters] = useState(true);
   const [shopOpen, setShopOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [lines, setLines] = useState(() => [
-    pmLine(FLOWER_SEED[1], FLOWER_SEED[1].variants[0], 6, PM_STORES[0]),
-    { p:{ ...PRODUCTS[2], key:'lp2' }, qty:4 }, { p:{ ...PRODUCTS[4], key:'lp4' }, qty:3 },
-  ]);
+  const [lines, setLines] = useSharedLines();
   const cartCount = lines.reduce((s, l) => s + l.qty, 0);
   const cartTotal = lines.reduce((s, l) => s + l.p.casePrice * l.qty, 0);
 
