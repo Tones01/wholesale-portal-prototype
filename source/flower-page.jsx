@@ -103,7 +103,7 @@ function FlowerPage() {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('featured');
   const [editing, setEditing] = useState(false);
-  const [showFilters, setShowFilters] = useState(true);
+  const [showFilters, setShowFilters] = useState(() => window.innerWidth >= 760);
   const [shopOpen, setShopOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [lines, setLines] = useSharedLines();

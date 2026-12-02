@@ -15,7 +15,7 @@ function PromoBanner({ accent }) {
   const [hover, setHover] = useState(false);
   return React.createElement('section', { style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px 64px' } },
     React.createElement('a', {
-      href: '#', onMouseEnter: () => setHover(true), onMouseLeave: () => setHover(false),
+      href: '#', onMouseEnter: () => setHover(true), onMouseLeave: () => setHover(false), className: 'of-promo',
       style: {
         display: 'grid', gridTemplateColumns: '1.4fr 1fr', alignItems: 'center', overflow: 'hidden',
         borderRadius: 'var(--radius-lg)', border: '1px solid var(--ivory-300)', background: 'var(--white)',
@@ -44,7 +44,7 @@ const skuOf = (p) => 'OF-' + p.brand.split(' ').map(w => w[0]).join('').toUpperC
 function useCols(max, minW) {
   const [n, setN] = useState(max);
   useEffect(() => {
-    const calc = () => setN(Math.max(2, Math.min(max, Math.floor((Math.min(window.innerWidth, 1240) - 64 + 16) / (minW + 16)))));
+    const calc = () => setN(window.innerWidth < 760 ? max : Math.max(2, Math.min(max, Math.floor((Math.min(window.innerWidth, 1240) - 64 + 16) / (minW + 16)))));
     calc(); window.addEventListener('resize', calc); return () => window.removeEventListener('resize', calc);
   }, [max, minW]);
   return n;
@@ -83,15 +83,15 @@ const QUICK = [['In stock now', 'check'], ['New this week', 'sparkle'], ['On sal
 
 function FinderHero({ accent, scene, onCart }) {
   return React.createElement('section', { style: { maxWidth: 1240, margin: '0 auto', padding: '28px 32px 8px' } },
-    React.createElement('div', { style: { position: 'relative', borderRadius: 'var(--radius-md)', overflow: 'hidden', minHeight: 420, display: 'flex', alignItems: 'flex-end', background: 'var(--forest)' } },
+    React.createElement('div', { className: 'of-hero', style: { position: 'relative', borderRadius: 'var(--radius-md)', overflow: 'hidden', minHeight: 420, display: 'flex', alignItems: 'flex-end', background: 'var(--forest)' } },
       React.createElement('img', { src: 'assets/' + scene, alt: '', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' } }),
       React.createElement('div', { 'aria-hidden': true, style: { position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(13,33,27,0.82) 0%, rgba(13,33,27,0.55) 48%, rgba(13,33,27,0.15) 100%)' } }),
       React.createElement('span', { 'aria-hidden': true, style: { position: 'absolute', top: 22, left: 22, width: 20, height: 20, borderTop: '2px solid ' + accent, borderLeft: '2px solid ' + accent } }),
-      React.createElement('div', { style: { position: 'relative', padding: '48px 44px 44px', maxWidth: 620, color: 'var(--ivory)', display: 'flex', flexDirection: 'column', gap: 18 } },
+      React.createElement('div', { className: 'of-hero-in', style: { position: 'relative', padding: '48px 44px 44px', maxWidth: 620, color: 'var(--ivory)', display: 'flex', flexDirection: 'column', gap: 18 } },
         React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 10 } },
           React.createElement(OFds.Badge, { tone: 'ochre', variant: 'solid' }, 'Ends Friday'),
           React.createElement('span', { style: { fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ivory-70)', fontWeight: 600 } }, 'Featured deal \u00b7 North 40 Farms')),
-        React.createElement('h1', { style: { fontFamily: 'var(--font-sans)', fontWeight: 300, fontSize: 46, lineHeight: 1.04, letterSpacing: '-0.03em', margin: 0, color: 'var(--ivory)', textWrap: 'balance' } }, 'Buy 5 cases, get 1 free.'),
+        React.createElement('h1', { className: 'of-hero-h', style: { fontFamily: 'var(--font-sans)', fontWeight: 300, fontSize: 46, lineHeight: 1.04, letterSpacing: '-0.03em', margin: 0, color: 'var(--ivory)', textWrap: 'balance' } }, 'Buy 5 cases, get 1 free.'),
         React.createElement('p', { style: { fontSize: 16, lineHeight: 1.5, color: 'var(--ivory-70)', margin: 0, maxWidth: '44ch' } }, '18 SKUs \u2014 whole flower, smalls and pre-rolls. Cases from $300, on Thursday\u2019s route.'),
         React.createElement('div', { style: { display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginTop: 6 } },
           React.createElement(OFds.Button, { variant: 'accent', size: 'lg', iconRight: React.createElement(Lu, { name: 'arrowR', size: 19 }), onClick: onCart }, 'Shop the deal'),
@@ -108,7 +108,7 @@ function FinderHero({ accent, scene, onCart }) {
 /* ============ Category tiles ============ */
 function CategoryStrip({ onOpen }) {
   return React.createElement('section', { style: { maxWidth: 1240, margin: '0 auto', padding: '40px 32px 48px' } },
-    React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 12 } },
+    React.createElement('div', { className: 'of-cat-strip', style: { display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 12 } },
       CATEGORIES.map(c => {
         const m = CAT_META[c.cat];
         return React.createElement('a', {
@@ -156,7 +156,7 @@ function CollectionsBand() {
   const n = useCols(4, 210);
   return React.createElement('section', { style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px 56px' } },
     React.createElement(RailHeadV2, { eyebrow: 'Curated for your shelf', title: 'Featured collections', count: '4 collections \u00b7 56 SKUs', cta: 'All collections' }),
-    React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(' + n + ', 1fr)', gap: 16 } },
+    React.createElement('div', { className: 'of-scroll-row', style: { display: 'grid', gridTemplateColumns: 'repeat(' + n + ', 1fr)', gap: 16 } },
       COLLECTIONS.slice(0, n === 3 ? 3 : 4).map((c, i) => React.createElement(CollectionCard, { key: i, c })),
     ),
   );
@@ -178,7 +178,7 @@ function ProducerGrid() {
   const n = useCols(4, 220);
   return React.createElement('section', { style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px 64px' } },
     React.createElement(RailHeadV2, { eyebrow: 'Shop by producer', title: 'Producers', count: '62 licensed producers', cta: 'All producers A\u2013Z' }),
-    React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(' + n + ', minmax(0, 1fr))', gap: 12 } },
+    React.createElement('div', { className: 'of-prod-grid', style: { display: 'grid', gridTemplateColumns: 'repeat(' + n + ', minmax(0, 1fr))', gap: 12 } },
       PRODUCERS.slice(0, n * 2).map(([name, loc, skus, cats]) => React.createElement('a', {
         key: name, href: '#',
         style: { ...card, padding: '14px 16px', display: 'grid', gridTemplateColumns: '1fr auto', gap: 4, color: 'var(--forest)', transition: 'border-color 160ms' },
@@ -259,7 +259,7 @@ function ProductCardV2({ p, density }) {
   const fid = 'oc-' + m.id + '-' + slugify(v.size);
   return React.createElement('div', {
     onMouseEnter: () => setHover(true), onMouseLeave: () => setHover(false),
-    style: { ...card, overflow: 'hidden', display: 'flex', flexDirection: compact ? 'row' : 'column', transition: 'box-shadow 200ms, transform 200ms', boxShadow: hover ? 'var(--shadow-md)' : 'none', transform: hover ? 'translateY(-2px)' : 'none' },
+    style: { ...card, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: compact ? 'row' : 'column', transition: 'box-shadow 200ms, transform 200ms', boxShadow: hover ? 'var(--shadow-md)' : 'none', transform: hover ? 'translateY(-2px)' : 'none' },
   },
     React.createElement('div', { style: { position: 'relative', width: compact ? 120 : 'auto', flex: 'none', borderRight: compact ? '1px solid var(--ivory-200)' : 'none' } },
       React.createElement('div', { style: { position: 'relative', aspectRatio: compact ? undefined : '4 / 3', height: compact ? '100%' : 'auto', minHeight: compact ? 170 : undefined } },
@@ -301,9 +301,9 @@ function OrderingFor() {
   const [store, setStore] = useOfStore();
   const opts = [[null, 'All stores']].concat(OF_STORES.map(st => [st.id, st.name]));
   return React.createElement('section', { style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px 28px' } },
-    React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: '14px 18px', border: '1px solid var(--ivory-300)', borderRadius: 'var(--radius-md)', background: 'var(--ivory)' } },
+    React.createElement('div', { className: 'of-ofor', style: { display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: '14px 18px', border: '1px solid var(--ivory-300)', borderRadius: 'var(--radius-md)', background: 'var(--ivory)' } },
       React.createElement('span', { style: { fontSize: 13.5, fontWeight: 600, color: 'var(--forest)' } }, 'Ordering for'),
-      React.createElement('div', { role: 'radiogroup', 'aria-label': 'Ordering for', style: { display: 'inline-flex', gap: 2, padding: 3, borderRadius: 8, background: 'var(--ivory-200)' } },
+      React.createElement('div', { role: 'radiogroup', 'aria-label': 'Ordering for', className: 'of-ofor-seg', style: { display: 'inline-flex', gap: 2, padding: 3, borderRadius: 8, background: 'var(--ivory-200)' } },
         opts.map(([id, name]) => { const on = store === id;
           return React.createElement('button', { key: name, type: 'button', role: 'radio', 'aria-checked': on, onClick: () => setStore(id), style: { height: 32, padding: '0 14px', border: 'none', borderRadius: 6, cursor: 'pointer', font: 'inherit', fontSize: 13.5, fontWeight: on ? 600 : 500, background: on ? 'var(--white)' : 'transparent', color: 'var(--forest)', boxShadow: on ? '0 1px 2px rgba(13,33,27,0.12)' : 'none' } }, name); })),
       React.createElement('span', { style: { fontSize: 13, color: 'var(--text-muted)', flex: '1 1 260px' } },
@@ -315,7 +315,7 @@ function Rail({ id, eyebrow, title, count, items, cols, density }) {
   const n = density === 'compact' ? Math.max(2, Math.min(fit, cols - 1)) : fit;
   return React.createElement('section', { id, style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px 64px', scrollMarginTop: 96 } },
     React.createElement(RailHeadV2, { eyebrow, title, count, cta: 'View all' }),
-    React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(' + n + ', 1fr)', gap: 16 } },
+    React.createElement('div', { className: 'of-scroll-row', style: { display: 'grid', gridTemplateColumns: 'repeat(' + n + ', 1fr)', gap: 16 } },
       items.slice(0, n).map((p, i) => React.createElement(ProductCardV2, { key: i, p, density })),
     ),
   );

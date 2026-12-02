@@ -228,8 +228,8 @@ function LoginPage() {
         <img src={src} alt={alt} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(13,33,27,0.55) 0%, rgba(13,33,27,0.15) 55%, rgba(13,33,27,0.45) 100%)' }} />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(13,33,27,0.72) 0%, rgba(13,33,27,0.25) 30%, rgba(13,33,27,0) 55%)' }} />
-        <div style={{ position: 'relative', minHeight: '100vh', display: 'flex', alignItems: 'center', padding: '48px', gap: 48 }}>
-          <div style={{
+        <div className="lg-spot" style={{ position: 'relative', minHeight: '100vh', display: 'flex', alignItems: 'center', padding: '48px', gap: 48 }}>
+          <div className="lg-card" style={{
             background: 'var(--white)', borderRadius: 16, padding: '44px 48px',
             boxShadow: 'var(--shadow-md, 0 24px 60px rgba(13,33,27,0.35))',
             display: 'flex', flexDirection: 'column', gap: 28,
@@ -237,7 +237,7 @@ function LoginPage() {
             <Logo variant="primary" height={26} />
             <FormCard accent={accent} />
           </div>
-          <SceneCaption scene={scene} accent={accent} style={{ marginTop: 'auto', marginBottom: 8, maxWidth: 360 }} />
+          <div className="lg-cap" style={{ marginTop: 'auto', marginBottom: 8, maxWidth: 360 }}><SceneCaption scene={scene} accent={accent} /></div>
         </div>
       </div>
     );

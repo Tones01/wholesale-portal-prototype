@@ -1,6 +1,6 @@
 (function () {
   var st = document.createElement('style');
-  st.textContent = '#demo-bar{position:relative;z-index:10000;background:#B3261E;color:#fff;text-align:center;padding:9px 16px;font:500 13px/1.4 "Hanken Grotesk",system-ui,sans-serif;letter-spacing:.01em}' +
+  st.textContent = '#demo-bar{position:relative;z-index:41;background:#B3261E;color:#fff;text-align:center;padding:9px 16px;font:500 13px/1.4 "Hanken Grotesk",system-ui,sans-serif;letter-spacing:.01em}' +
     '#demo-bar strong{font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-right:8px}';
   document.head.appendChild(st);
   var bar = document.createElement('div');

@@ -20,7 +20,7 @@ An interactive prototype of a B2B wholesale ordering portal for a Western Canadi
 
 ## Design decisions
 
-- **Built for desktop.** Wholesale buyers place large, multi-store orders at a desk, so the layout prioritizes dense, scannable tables over a mobile-first layout.
+- **Desktop first, phone friendly.** Wholesale buyers place large, multi-store orders at a desk, so the layout is designed for dense, scannable ordering on a laptop. On a phone, product rows swipe, the header stacks, and the size-by-store grid stacks so all three stores stay visible.
 - **Multi-store first.** Pricing, ordering, invoices and notices all work per store or rolled up, because that's how chain retailers actually buy.
 - **Fits the existing order desk.** The order queue mirrors how orders are keyed into the ERP today, so the portal can launch without replacing back-office systems.
 

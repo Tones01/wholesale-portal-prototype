@@ -130,7 +130,7 @@ function downloadCSV(order) {
 /* ================================ Header ================================ */
 function TopBar() {
   return React.createElement('div', { style: { background: 'var(--forest)', color: 'var(--ivory-70)' } },
-    React.createElement('div', { style: { maxWidth: 1320, margin: '0 auto', padding: '0 32px', height: 34, display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12.5 } },
+    React.createElement('div', { className: 'bo-top', style: { maxWidth: 1320, margin: '0 auto', padding: '0 32px', height: 34, display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12.5 } },
       React.createElement('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 8, letterSpacing: '0.02em', whiteSpace: 'nowrap' } },
         React.createElement('span', { style: { width: 6, height: 6, borderRadius: '50%', background: 'var(--status-positive)' } }),
         'Back office · Order intake desk'),
@@ -144,7 +144,7 @@ function TopBar() {
 
 function Header() {
   return React.createElement('header', { style: { position: 'sticky', top: 0, zIndex: 30, background: 'rgba(255,255,255,0.86)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', borderBottom: '1px solid var(--ivory-300)' } },
-    React.createElement('div', { style: { maxWidth: 1320, margin: '0 auto', padding: '0 32px', height: 64, display: 'flex', alignItems: 'center', gap: 20 } },
+    React.createElement('div', { className: 'bo-hdr', style: { maxWidth: 1320, margin: '0 auto', padding: '0 32px', height: 64, display: 'flex', alignItems: 'center', gap: 20 } },
       React.createElement('a', { href: 'Order Queue.html', 'aria-label': 'Back office home', style: { display: 'inline-flex' } }, React.createElement(OF.Logo, { variant: 'primary', height: 24 })),
       React.createElement('span', { style: { width: 1, height: 26, background: 'var(--ivory-300)' } }),
       React.createElement('nav', { 'aria-label': 'Back office', style: { display: 'flex', gap: 4 } },
@@ -167,7 +167,7 @@ const iconBtn = { width: 36, height: 36, display: 'inline-flex', alignItems: 'ce
 /* ============================== Stat strip ============================== */
 function StatStrip({ counts, filter, setFilter }) {
   const toneVar = { Submitted: 'var(--ochre)', Claimed: 'var(--dusty-blue)', Entered: 'var(--sage)', Confirmed: 'var(--status-positive)' };
-  return React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 } },
+  return React.createElement('div', { className: 'bo-stats', style: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 } },
     FLOW.map(st => {
       const active = filter === st;
       return React.createElement('button', {
@@ -195,7 +195,7 @@ function StatStrip({ counts, filter, setFilter }) {
 /* =============================== Toolbar =============================== */
 function SegTabs({ filter, setFilter, counts, total }) {
   const items = [{ k: 'All', n: total }].concat(FLOW.map(s => ({ k: s, n: counts[s] || 0 })));
-  return React.createElement('div', { style: { display: 'inline-flex', background: 'var(--ivory-200)', border: '1px solid var(--ivory-300)', borderRadius: 'var(--radius-md)', padding: 3, gap: 2 } },
+  return React.createElement('div', { className: 'bo-seg', style: { display: 'inline-flex', background: 'var(--ivory-200)', border: '1px solid var(--ivory-300)', borderRadius: 'var(--radius-md)', padding: 3, gap: 2 } },
     items.map(it => {
       const active = filter === it.k;
       return React.createElement('button', {
@@ -222,7 +222,7 @@ function HeadCell({ children, right }) {
 
 function QueueTable({ orders, onOpen, dense }) {
   const pad = dense ? '11px 20px' : '17px 20px';
-  return React.createElement('div', { style: { background: 'var(--white)', border: '1px solid var(--ivory-300)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' } },
+  return React.createElement('div', { className: 'bo-table', style: { background: 'var(--white)', border: '1px solid var(--ivory-300)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' } },
     React.createElement('div', { style: { display: 'grid', gridTemplateColumns: COLS, gap: 16, padding: '13px 20px', borderBottom: '1px solid var(--ivory-300)', background: 'var(--ivory-200)' } },
       React.createElement(HeadCell, null, 'Order #'),
       React.createElement(HeadCell, null, 'Store'),

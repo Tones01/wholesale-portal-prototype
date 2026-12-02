@@ -99,7 +99,7 @@ function ProductDetail() {
               <span style={{ fontSize:12.5, color:'var(--text-caption)', whiteSpace:'nowrap' }}>Cases · before tax &amp; excise</span>
             </div>
             <div style={{ border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-md)', background:'var(--white)', overflowX:'auto' }}>
-              <div style={{ minWidth:520 }}>
+              <div className="pm-min" style={{ minWidth:520 }}>
                 <div style={{ padding:'10px 16px', background:'var(--ivory)', borderBottom:'1px solid var(--ivory-300)' }}><PmHead /></div>
                 <div style={{ padding:'4px 16px 10px' }}><PurchaseMatrix p={p} qtys={qtys} setQty={setQty} inCart={inCart} footer active={vi} onRow={setVi} /></div>
               </div>

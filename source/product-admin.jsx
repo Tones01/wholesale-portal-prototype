@@ -52,7 +52,7 @@ function today(){ return new Date().toLocaleDateString('en-CA',{ month:'short', 
 /* ------------------------------ chrome ------------------------------ */
 function PTopBar() {
   return <div style={{ background:'var(--forest)', color:'var(--ivory-70)' }}>
-    <div style={{ maxWidth:1320, margin:'0 auto', padding:'0 32px', height:34, display:'flex', alignItems:'center', justifyContent:'space-between', fontSize:12.5 }}>
+    <div className="bo-top" style={{ maxWidth:1320, margin:'0 auto', padding:'0 32px', height:34, display:'flex', alignItems:'center', justifyContent:'space-between', fontSize:12.5 }}>
       <span style={{ display:'inline-flex', alignItems:'center', gap:8, letterSpacing:'0.02em', whiteSpace:'nowrap' }}><span style={{ width:6, height:6, borderRadius:'50%', background:'var(--status-positive)' }}></span>Back office · Catalog desk</span>
       <span style={{ display:'inline-flex', alignItems:'center', gap:18, whiteSpace:'nowrap' }}><span>ERP: Microsoft D365 · connected</span><span style={{ color:'var(--border-on-dark)' }}>|</span><span>Western Canada · SK / MB</span></span>
     </div>
@@ -61,7 +61,7 @@ function PTopBar() {
 const pIconBtn = { width:36, height:36, display:'inline-flex', alignItems:'center', justifyContent:'center', border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-md)', background:'var(--white)', color:'var(--forest)', cursor:'pointer' };
 function PHeader() {
   return <header style={{ position:'sticky', top:0, zIndex:30, background:'rgba(255,255,255,0.86)', backdropFilter:'blur(16px)', WebkitBackdropFilter:'blur(16px)', borderBottom:'1px solid var(--ivory-300)' }}>
-    <div style={{ maxWidth:1320, margin:'0 auto', padding:'0 32px', height:64, display:'flex', alignItems:'center', gap:20 }}>
+    <div className="bo-hdr" style={{ maxWidth:1320, margin:'0 auto', padding:'0 32px', height:64, display:'flex', alignItems:'center', gap:20 }}>
       <a href="Order Queue.html" aria-label="Back office home" style={{ display:'inline-flex' }}><OFP.Logo variant="primary" height={24} /></a>
       <span style={{ width:1, height:26, background:'var(--ivory-300)' }}></span>
       <nav aria-label="Back office" style={{ display:'flex', gap:4 }}>
@@ -109,7 +109,7 @@ function Textarea({ label, value, onChange, placeholder, rows = 5, helper }) {
 /* ------------------------------ list view ------------------------------ */
 function PSegTabs({ filter, setFilter, counts, total }) {
   const items = [{ k:'All', n:total }].concat(PFLOW.map(s => ({ k:s, n:counts[s] || 0 })));
-  return <div style={{ display:'inline-flex', background:'var(--ivory-200)', border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-md)', padding:3, gap:2 }}>
+  return <div className="bo-seg" style={{ display:'inline-flex', background:'var(--ivory-200)', border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-md)', padding:3, gap:2 }}>
     {items.map(it => { const active = filter === it.k;
       return <button key={it.k} onClick={() => setFilter(it.k)} style={{ display:'inline-flex', alignItems:'center', gap:7, height:34, padding:'0 14px', border:'none', borderRadius:'var(--radius-sm)', cursor:'pointer', fontFamily:'var(--font-sans)', fontWeight:500, fontSize:13.5, background:active ? 'var(--white)' : 'transparent', color:active ? 'var(--forest)' : 'var(--text-muted)', boxShadow:active ? 'var(--shadow-sm)' : 'none', transition:'background 140ms, color 140ms' }}>
         {it.k}<span style={{ fontSize:11.5, fontWeight:600, fontVariantNumeric:'tabular-nums', color:active ? 'var(--text-muted)' : 'var(--text-caption)' }}>{it.n}</span>
@@ -200,7 +200,7 @@ function Editor({ product, isNew, products, onSave, onClose, onDelete, onDuplica
         <h1 style={{ fontFamily:'var(--font-sans)', fontWeight:300, fontSize:38, letterSpacing:'-0.02em', color:'var(--forest)', margin:'8px 0 0', lineHeight:1.06 }}>{draft.name.trim() || 'Untitled product'}</h1>
         {!isNew && <div style={{ fontSize:13, color:'var(--text-caption)', marginTop:6, fontVariantNumeric:'tabular-nums' }}>{draft.sku} · last updated {product.updated}</div>}
       </div>
-      <div style={{ display:'grid', gridTemplateColumns:'1fr 340px', gap:24, alignItems:'start' }}>
+      <div className="bo-edit" style={{ display:'grid', gridTemplateColumns:'1fr 340px', gap:24, alignItems:'start' }}>
         <div style={{ display:'flex', flexDirection:'column', gap:20 }}>
           <PCard title="Details">
             <div style={{ display:'flex', flexDirection:'column', gap:16 }}>

@@ -112,10 +112,10 @@ function TopBar() {
       React.createElement('span', { style: { display: 'block', fontSize: 12, color: 'var(--text-muted)' } }, sub)),
     store === id ? React.createElement(Lu, { name: 'check', size: 15, style: { color: 'var(--forest)' } }) : null);
   return React.createElement('div', { style: { borderBottom: '1px solid var(--ivory-200)', background: 'var(--white)', position: 'relative', zIndex: 50 } },
-    React.createElement('div', { style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px', minHeight: 38, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, fontSize: 12.5, color: 'var(--text-muted)' } },
+    React.createElement('div', { className: 'of-top', style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px', minHeight: 38, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, fontSize: 12.5, color: 'var(--text-muted)' } },
       React.createElement('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 7 } },
         React.createElement(Lu, { name: 'pin', size: 14, style: { color: 'var(--ochre-600)' } }),
-        'Prairie Rose Cannabis · ', React.createElement('strong', { style: { fontWeight: 600, color: 'var(--text-body)' } }, label)),
+        React.createElement('span', { className: 'of-top-org' }, 'Prairie Rose Cannabis · '), React.createElement('strong', { style: { fontWeight: 600, color: 'var(--text-body)' } }, label)),
       React.createElement('div', { style: { display: 'flex', gap: 22, alignItems: 'center' } },
         React.createElement('span', { ref, style: { position: 'relative' } },
           React.createElement('a', { href: '#', onClick: e => { e.preventDefault(); setOpen(o => !o); }, 'aria-haspopup': 'menu', 'aria-expanded': open }, 'Switch store ▾'),
@@ -124,8 +124,8 @@ function TopBar() {
             opt(null, 'All stores', 'Combined view for the buyer account'),
             OF_STORES.map(x => opt(x.id, x.name, x.city + ', SK')),
             React.createElement('a', { href: 'Account.html#overview', style: { display: 'block', padding: '9px 12px 6px', marginTop: 4, borderTop: '1px solid var(--ivory-200)', fontSize: 13 } }, 'Manage stores & balances →')) : null),
-        React.createElement('a', { href: '#' }, 'Talk to your rep'),
-        React.createElement('a', { href: '#' }, 'Help'),
+        React.createElement('a', { href: '#', className: 'of-top-extra' }, 'Talk to your rep'),
+        React.createElement('a', { href: '#', className: 'of-top-extra' }, 'Help'),
       ),
     ),
   );
@@ -139,16 +139,17 @@ function CartButton({ onCart, cartCount, children }) {
     setBump(true); const t = setTimeout(() => setBump(false), 450); return () => clearTimeout(t);
   }, [cartCount]);
   return React.createElement('button', {
-    onClick: onCart, 'aria-label': 'Open cart, ' + cartCount + ' cases',
+    onClick: onCart, className: 'of-hdr-cart', 'aria-label': 'Open cart, ' + cartCount + ' cases',
     style: { display: 'inline-flex', alignItems: 'center', gap: 10, height: 44, padding: '0 18px', border: 'none', borderRadius: 'var(--radius-md)', cursor: 'pointer', background: bump ? 'var(--sage-600, #4F6B5A)' : 'var(--forest)', color: 'var(--ivory)', fontFamily: 'var(--font-sans)', fontSize: 14, transform: bump ? 'scale(1.06)' : 'scale(1)', transition: 'transform 200ms cubic-bezier(0.22,0.61,0.36,1), background 200ms' },
   }, children);
 }
 
 function Header({ shopOpen, setShopOpen, cartCount, cartTotal, onCart }) {
   return React.createElement('header', { style: { position: 'sticky', top: 0, zIndex: 40, background: 'rgba(255,255,255,0.82)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', borderBottom: '1px solid var(--ivory-300)' } },
-    React.createElement('div', { style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px', height: 76, display: 'flex', alignItems: 'center', gap: 28 } },
-      React.createElement('a', { href: 'Wholesale Landing v2.html', 'aria-label': 'Open Fields home', style: { flex: 'none', display: 'inline-flex' } }, React.createElement(window.OpenFieldsDesignSystem_f61653.Logo, { variant: 'primary', height: 26 })),
+    React.createElement('div', { className: 'of-hdr', style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px', height: 76, display: 'flex', alignItems: 'center', gap: 28 } },
+      React.createElement('a', { href: 'Wholesale Landing v2.html', 'aria-label': 'Open Fields home', className: 'of-hdr-logo', style: { flex: 'none', display: 'inline-flex' } }, React.createElement(window.OpenFieldsDesignSystem_f61653.Logo, { variant: 'primary', height: 26 })),
       React.createElement('button', {
+        className: 'of-hdr-shop', 'aria-expanded': shopOpen,
         onClick: () => setShopOpen(v => !v),
         style: {
           display: 'inline-flex', alignItems: 'center', gap: 9, height: 44, padding: '0 20px',
@@ -158,20 +159,20 @@ function Header({ shopOpen, setShopOpen, cartCount, cartTotal, onCart }) {
         },
       }, React.createElement(Lu, { name: 'menu', size: 17 }), 'Shop',
         React.createElement(Lu, { name: 'chevDown', size: 15, style: { transform: shopOpen ? 'rotate(180deg)' : 'none', transition: 'transform 180ms' } })),
-      React.createElement('div', { style: { flex: 1, display: 'flex', alignItems: 'center', gap: 10, height: 44, padding: '0 16px', border: '1px solid var(--ivory-300)', borderRadius: 'var(--radius-md)', background: 'var(--white)' } },
+      React.createElement('div', { className: 'of-hdr-search', style: { flex: 1, display: 'flex', alignItems: 'center', gap: 10, height: 44, padding: '0 16px', border: '1px solid var(--ivory-300)', borderRadius: 'var(--radius-md)', background: 'var(--white)' } },
         React.createElement(Lu, { name: 'search', size: 18, style: { color: 'var(--text-muted)' } }),
         React.createElement('input', { placeholder: 'Search producers, products, SKUs…', style: { flex: 1, border: 'none', outline: 'none', background: 'transparent', fontFamily: 'var(--font-sans)', fontSize: 15, color: 'var(--forest)' } }),
         React.createElement('kbd', { style: { fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--text-caption)', border: '1px solid var(--ivory-300)', borderRadius: 5, padding: '2px 7px' } }, '⌘K'),
       ),
-      React.createElement('a', { href: 'Wholesale Landing v2.html#reorder', style: { display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500, color: 'var(--forest)' } },
+      React.createElement('a', { href: 'Wholesale Landing v2.html#reorder', className: 'of-hdr-icon', 'aria-label': 'Reorder', style: { display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500, color: 'var(--forest)' } },
         React.createElement(Lu, { name: 'reorder', size: 18 }), React.createElement('span', { className: 'hdr-label' }, 'Reorder')),
-      React.createElement('a', { href: 'Account.html', style: { display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500, color: 'var(--forest)' } },
+      React.createElement('a', { href: 'Account.html', className: 'of-hdr-icon', 'aria-label': 'Account', style: { display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500, color: 'var(--forest)' } },
         React.createElement(Lu, { name: 'user', size: 18 }), React.createElement('span', { className: 'hdr-label' }, 'Account')),
       React.createElement(CartButton, { onCart, cartCount },
         React.createElement(Lu, { name: 'bag', size: 18 }),
         React.createElement('span', { style: { fontWeight: 600 } }, cartCount),
-        React.createElement('span', { style: { opacity: 0.5 } }, '·'),
-        React.createElement('span', { style: { fontWeight: 600, fontVariantNumeric: 'tabular-nums' } }, money(cartTotal)),
+        React.createElement('span', { className: 'of-cart-total', style: { opacity: 0.5 } }, '·'),
+        React.createElement('span', { className: 'of-cart-total', style: { fontWeight: 600, fontVariantNumeric: 'tabular-nums' } }, money(cartTotal)),
       ),
     ),
   );
@@ -184,13 +185,14 @@ function MegaMenu({ open, onClose, accent }) {
       style: { position: 'fixed', inset: 0, top: 114, zIndex: 30, background: 'rgba(13,33,27,0.28)', opacity: open ? 1 : 0, pointerEvents: open ? 'auto' : 'none', transition: 'opacity 220ms' },
     }),
     React.createElement('div', {
+      className: open ? 'of-mega of-mega-open' : 'of-mega',
       style: {
         position: 'sticky', top: 114, zIndex: 35, overflow: 'hidden',
         maxHeight: open ? 540 : 0, transition: 'max-height 260ms cubic-bezier(0.22,0.61,0.36,1)',
       },
     },
       React.createElement('div', { style: { background: 'var(--white)', borderBottom: '1px solid var(--ivory-300)', boxShadow: '0 18px 40px rgba(13,33,27,0.10)' } },
-        React.createElement('div', { style: { maxWidth: 1240, margin: '0 auto', padding: '20px 32px', borderBottom: '1px solid var(--ivory-200)', display: 'flex', alignItems: 'center', gap: 12 } },
+        React.createElement('div', { className: 'of-mega-quick', style: { maxWidth: 1240, margin: '0 auto', padding: '20px 32px', borderBottom: '1px solid var(--ivory-200)', display: 'flex', alignItems: 'center', gap: 12 } },
           React.createElement('span', { className: 'of-eyebrow', style: { fontSize: 11, marginRight: 4 } }, 'Quick shop'),
           [
             { label: 'Sale', icon: 'flame', tone: 'ochre' },
@@ -204,7 +206,7 @@ function MegaMenu({ open, onClose, accent }) {
             style: { display: 'inline-flex', alignItems: 'center', gap: 8, height: 38, padding: '0 16px', border: '1px solid var(--ivory-300)', borderRadius: '999px', background: 'var(--white)', color: 'var(--forest)', fontFamily: 'var(--font-sans)', fontWeight: 500, fontSize: 14, transition: 'border-color 160ms, background 160ms' },
           }, React.createElement(Lu, { name: q.icon, size: 16, stroke: 1.6, style: { color: q.label === 'Sale' ? 'var(--ochre-600)' : 'var(--forest)' } }), q.label)),
         ),
-        React.createElement('div', { style: { maxWidth: 1240, margin: '0 auto', padding: '28px 32px 36px', display: 'grid', gridTemplateColumns: 'repeat(7, 1fr) 280px', gap: 22 } },
+        React.createElement('div', { className: 'of-mega-grid', style: { maxWidth: 1240, margin: '0 auto', padding: '28px 32px 36px', display: 'grid', gridTemplateColumns: 'repeat(7, 1fr) 280px', gap: 22 } },
           CATEGORIES.map(c => React.createElement('div', { key: c.key },
             React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, paddingBottom: 10, borderBottom: '1px solid var(--ivory-200)' } },
               React.createElement('span', { style: { color: 'var(--forest)' } }, React.createElement(Lu, { name: (CAT_META[c.cat] || {}).glyph, size: 18, stroke: 1.5 })),
@@ -243,10 +245,11 @@ function CartDrawer({ open, onClose, lines, setLines }) {
   const submit = () => setDone(ofSubmitOrders(lines));
   return React.createElement(React.Fragment, null,
     React.createElement('div', { onClick: onClose, style: { position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(13,33,27,0.42)', backdropFilter: 'blur(2px)', WebkitBackdropFilter: 'blur(2px)', opacity: open ? 1 : 0, pointerEvents: open ? 'auto' : 'none', transition: 'opacity 240ms' } }),
+    React.createElement('div', { style: { position: 'fixed', inset: 0, zIndex: 51, overflow: 'hidden', pointerEvents: 'none' } },
     React.createElement('aside', {
       'aria-label': 'Your order', 'aria-hidden': !open,
       style: {
-        position: 'fixed', top: 0, right: 0, height: '100%', width: 440, maxWidth: '100vw', zIndex: 51, background: 'var(--white)',
+        position: 'absolute', top: 0, right: 0, height: '100%', width: 440, maxWidth: '100vw', zIndex: 51, background: 'var(--white)', pointerEvents: open ? 'auto' : 'none',
         boxShadow: open ? '-18px 0 48px rgba(13,33,27,0.16)' : 'none', visibility: open ? 'visible' : 'hidden', display: 'flex', flexDirection: 'column',
         transform: open ? 'translateX(0)' : 'translateX(100%)', transition: 'transform 300ms cubic-bezier(0.22,0.61,0.36,1)',
       },
@@ -303,6 +306,7 @@ function CartDrawer({ open, onClose, lines, setLines }) {
               React.createElement(B.Button, { variant: 'primary', size: 'lg', fullWidth: true, disabled: !lines.length, onClick: submit, iconRight: React.createElement(Lu, { name: 'arrowR', size: 19 }) },
                 groups.length > 1 ? 'Submit ' + groups.length + ' orders' : 'Submit order')),
       ),
+    ),
     ),
   );
 }

@@ -64,7 +64,7 @@ const pmCap = { fontSize:11.5, color:'var(--text-caption)', fontVariantNumeric:'
 
 function PmHead() {
   const h = { fontSize:11, fontWeight:600, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--text-caption)' };
-  return <div style={{ display:'grid', gridTemplateColumns:PM_COLS, gap:10, alignItems:'end' }}>
+  return <div className="pm-row pm-head" style={{ display:'grid', gridTemplateColumns:PM_COLS, gap:10, alignItems:'end' }}>
     <span style={h}>Format</span><span style={h}>Price</span>
     {PM_STORES.map(st => <span key={st.id} style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:1, minWidth:0 }}>
       <span style={{ fontSize:12, fontWeight:600, color:'var(--forest)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', maxWidth:'100%' }}>{st.name}</span>
@@ -79,7 +79,7 @@ function PurchaseMatrix({ p, variants, qtys, setQty, inCart, editing, onPrice, f
   const q = (v, st) => qtys[pmKey(p, v, st)] || 0;
   return <div style={{ display:'flex', flexDirection:'column' }}>
     {vs.map((v, i) => { const vi = p.variants.indexOf(v), u = pmEff(v), lo = v.stock <= 8, rc = PM_STORES.reduce((s, st) => s + q(v, st), 0), on = active === vi;
-      return <div key={v.size} onClick={() => onRow && onRow(vi)} style={{ display:'grid', gridTemplateColumns:PM_COLS, gap:10, alignItems:'center', padding:'8px 0', borderTop:i ? '1px solid var(--ivory-200)' : 'none', boxShadow:on ? 'inset 3px 0 0 var(--forest)' : 'none', paddingLeft:on ? 10 : 0, transition:'padding 160ms' }}>
+      return <div key={v.size} className="pm-row" onClick={() => onRow && onRow(vi)} style={{ display:'grid', gridTemplateColumns:PM_COLS, gap:10, alignItems:'center', padding:'8px 0', borderTop:i ? '1px solid var(--ivory-200)' : 'none', boxShadow:on ? 'inset 3px 0 0 var(--forest)' : 'none', paddingLeft:on ? 10 : 0, transition:'padding 160ms' }}>
         <div style={{ display:'flex', flexDirection:'column', gap:2, minWidth:0 }}>
           <span style={{ fontSize:14.5, fontWeight:600, color:'var(--forest)' }}>{v.size}</span>
           <span style={{ ...pmCap, color:lo ? 'var(--ochre-600)' : pmCap.color, fontWeight:lo ? 600 : 400 }}>{v.cs}/cs · {v.stock - rc} avail.</span>
@@ -109,7 +109,7 @@ function PurchaseMatrix({ p, variants, qtys, setQty, inCart, editing, onPrice, f
         </div>
       </div>; })}
     {footer && vs.length > 1 && (() => { const per = PM_STORES.map(st => vs.reduce((s, v) => s + q(v, st), 0)), tot = vs.reduce((s, v) => s + PM_STORES.reduce((t, st) => t + q(v, st), 0) * pmEff(v) * v.cs, 0);
-      return <div style={{ display:'grid', gridTemplateColumns:PM_COLS, gap:10, alignItems:'center', padding:'10px 0 2px', borderTop:'1px solid var(--ivory-300)' }}>
+      return <div className="pm-row pm-foot" style={{ display:'grid', gridTemplateColumns:PM_COLS, gap:10, alignItems:'center', padding:'10px 0 2px', borderTop:'1px solid var(--ivory-300)' }}>
         <span style={{ fontSize:12, fontWeight:600, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--text-muted)' }}>Per store</span><span></span>
         {per.map((n, i) => <span key={i} style={{ textAlign:'center', fontSize:13.5, fontWeight:600, color:n ? 'var(--forest)' : 'var(--text-caption)', fontVariantNumeric:'tabular-nums' }}>{n ? `${n} cs` : '—'}</span>)}
         <span style={{ textAlign:'right', fontSize:15, fontWeight:600, color:'var(--forest)', fontVariantNumeric:'tabular-nums' }}>{tot ? flMoney(tot) : '—'}</span>
