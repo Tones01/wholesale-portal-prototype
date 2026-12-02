@@ -4,13 +4,13 @@
   var groups = [
     ['Start', [
       ['Start.html', 'Start here: how it works']]],
-    ['Retailer portal', [
+    ['Buyer side', [
       ['Portal Login.html', 'Sign in'],
       ['Wholesale Landing v2.html', 'Home'],
       ['Flower Category.html', 'Shop: Flower'],
       ['Product Detail.html', 'Product detail'],
       ['Account.html', 'Account & stores']]],
-    ['Back office', [
+    ['Team side (back office)', [
       ['Order Queue.html', 'Orders (from D365)'],
       ['Product Catalog.html', 'Catalogue (read only)'],
       ['Merchandising.html#collections', 'Collections'],
@@ -19,21 +19,35 @@
       ['Retail Accounts.html', 'Retail accounts']]]
   ];
 
-  // ---------- Guided tour ----------
-  var TOUR = [
-    ['Wholesale Landing v2.html', 'Home', 'Untick a store under <b>Ordering for</b>, then type a case count on any product card. It goes straight into one shared cart.'],
-    ['Flower Category.html', 'Flower', 'Open a product row to order every size for every store in one grid. Try a filter on the left.'],
-    ['Product Detail.html?id=f1', 'Product', 'Prairie Haze is on a supplier-funded sale. Add a few cases, then open the <b>cart</b> (top right) and submit. You get one order per store.'],
-    ['Order Queue.html', 'Orders', 'Your orders landed as D365 sales orders, marked <b>from your cart</b>. Clear the three items under <b>Needs attention</b>.'],
-    ['Merchandising.html#sales', 'Sale prices', 'Change a sale, or switch to <b>Collections</b> and reorder the home page. Then click <b>View as buyer</b> to see it live.'],
-    ['Product Catalog.html', 'Catalogue', 'Products come from the master catalogue and go live when received. Open <b>Cypress Hills OG</b> to see an incoming one.'],
-    ['Portal Login.html', 'Sign in', 'A new retailer starts here. Click <b>Apply for a buyer account</b> and send a request.'],
-    ['Retail Accounts.html#requests', 'Retail accounts', 'Your request is waiting. <b>Approve</b> it with pricing, terms and credit, then invite a buyer. That closes the loop.']
-  ];
+  // ---------- Guided tours: buyer side, team side, or the whole loop ----------
+  var S = {
+    login: ['Portal Login.html', 'Sign in', 'A retail store\u2019s buyer signs in here. Any email and password works. Brand-new retailers use <b>Apply for a buyer account</b>.'],
+    home: ['Wholesale Landing v2.html', 'Home', 'Untick a store under <b>Ordering for</b>, then type a case count on any product card. It goes straight into one shared cart.'],
+    flower: ['Flower Category.html', 'Flower', 'Open a product row to order every size for every store in one grid. Try a filter on the left.'],
+    product: ['Product Detail.html?id=f1', 'Product', 'Prairie Haze is on a supplier-funded sale. Add a few cases, then open the <b>cart</b> (top right) and submit. You get one order per store.'],
+    account: ['Account.html', 'Account', 'Balances, invoices and deliveries for each store, or all stores rolled up. Questions? <b>Message your rep</b> sits bottom right on every buyer page.'],
+    orders: ['Order Queue.html', 'Orders', 'Every portal order lands as a D365 sales order, one per store. Clear the three items under <b>Needs attention</b>.'],
+    catalogue: ['Product Catalog.html', 'Catalogue', 'Products come from the master catalogue and go live when received. Open <b>Cypress Hills OG</b> to see an incoming one.'],
+    collections: ['Merchandising.html#collections', 'Collections', 'Reorder the home page collections with the arrows, or open one to change its rules. Then click <b>View as buyer</b>.'],
+    sales: ['Merchandising.html#sales', 'Sale prices', 'Change a sale\u2019s percent or dates. The sale badge and price update everywhere buyers look.'],
+    apply: ['Portal Login.html', 'Sign in', 'A new retailer starts here. Click <b>Apply for a buyer account</b> and send a request.'],
+    approve: ['Retail Accounts.html#requests', 'Retail accounts', 'Retailer requests wait here. <b>Approve</b> one with pricing, terms and credit, then invite a buyer.']
+  };
+  var TOURS = {
+    buyer: { name: 'Buyer tour', steps: [S.login, S.home, S.flower, S.product, S.account] },
+    team: { name: 'Team tour', steps: [S.orders, S.catalogue, S.collections, S.sales, S.approve] },
+    full: { name: 'Full tour', steps: [S.home, S.flower, S.product, S.orders, S.sales, S.catalogue, S.apply, S.approve] }
+  };
+  // Same page with only a different #hash doesn't reload on its own, so force it (the tour bar needs a fresh page).
+  function go(url) {
+    var u = new URL(url, location.href);
+    if (u.pathname === location.pathname && u.search === location.search) { location.href = u.href; location.reload(); }
+    else location.href = u.href;
+  }
   var TKEY = 'of-tour';
-  function tourStep() { try { var v = sessionStorage.getItem(TKEY); return v === null ? -1 : Number(v); } catch (e) { return -1; } }
-  function setTour(i) { try { i < 0 ? sessionStorage.removeItem(TKEY) : sessionStorage.setItem(TKEY, String(i)); } catch (e) {} }
-  window.ofStartTour = function () { setTour(0); location.href = TOUR[0][0]; };
+  function tourState() { try { var v = (sessionStorage.getItem(TKEY) || '').split(':'); return TOURS[v[0]] ? { id: v[0], i: Number(v[1]) || 0 } : null; } catch (e) { return null; } }
+  function setTour(id, i) { try { id ? sessionStorage.setItem(TKEY, id + ':' + i) : sessionStorage.removeItem(TKEY); } catch (e) {} }
+  window.ofStartTour = function (id) { id = TOURS[id] ? id : 'full'; setTour(id, 0); go(TOURS[id].steps[0][0]); };
 
   var path = decodeURIComponent(location.pathname);
   var isHere = function (h) {
@@ -79,14 +93,15 @@
     html += '<h6>' + g[0] + '</h6>';
     g[1].forEach(function (l) { html += '<a href="' + encodeURI(l[0]) + '"' + (isHere(l[0]) ? ' class="on"' : '') + '>' + l[1] + '</a>'; });
   });
-  html += '<div class="pn-foot"><button type="button" class="pn-act" data-act="tour">Take the guided tour</button><button type="button" class="pn-act warn" data-act="reset">Reset demo data</button>' +
+  html += '<div class="pn-foot"><button type="button" class="pn-act" data-act="tour-buyer">Buyer tour</button><button type="button" class="pn-act" data-act="tour-team">Team tour</button><button type="button" class="pn-act warn" data-act="reset">Reset demo data</button>' +
     '<p>Interactive prototype · sample data saved in this browser only</p></div></div><button type="button" aria-expanded="false"><span class="pn-dot"></span>Prototype screens</button>';
   wrap.innerHTML = html;
   document.body.appendChild(wrap);
   var btn = wrap.querySelector(':scope > button');
   btn.addEventListener('click', function () { var o = wrap.classList.toggle('open'); btn.setAttribute('aria-expanded', o); });
   document.addEventListener('mousedown', function (e) { if (!wrap.contains(e.target)) wrap.classList.remove('open'); });
-  wrap.querySelector('[data-act="tour"]').addEventListener('click', function () { window.ofStartTour(); });
+  wrap.querySelector('[data-act="tour-buyer"]').addEventListener('click', function () { window.ofStartTour('buyer'); });
+  wrap.querySelector('[data-act="tour-team"]').addEventListener('click', function () { window.ofStartTour('team'); });
   var resetBtn = wrap.querySelector('[data-act="reset"]'), armed = null;
   resetBtn.addEventListener('click', function () {
     if (!armed) { resetBtn.textContent = 'Tap again to reset everything'; armed = setTimeout(function () { armed = null; resetBtn.textContent = 'Reset demo data'; }, 3500); return; }
@@ -123,16 +138,16 @@
   });
 
   // ---------- Tour bar ----------
-  var i = tourStep();
-  if (i >= 0 && i < TOUR.length) {
-    var s = TOUR[i], last = i === TOUR.length - 1;
-    var bar = document.createElement('div'); bar.id = 'of-tour'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Guided tour');
-    bar.innerHTML = '<div class="tt-top"><span class="tt-eb">Tour · ' + (i + 1) + ' of ' + TOUR.length + ' · ' + s[1] + '<span class="tt-open">Show ▴</span></span><span><button type="button" class="tt-min" data-t="min">Hide</button><button type="button" class="tt-x" data-t="end">End tour ×</button></span></div>' +
+  var ts = tourState();
+  if (ts && ts.i >= 0 && ts.i < TOURS[ts.id].steps.length) {
+    var T = TOURS[ts.id], i = ts.i, s = T.steps[i], n = T.steps.length, last = i === n - 1;
+    var bar = document.createElement('div'); bar.id = 'of-tour'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', T.name);
+    bar.innerHTML = '<div class="tt-top"><span class="tt-eb">' + T.name + ' \u00b7 ' + (i + 1) + ' of ' + n + ' \u00b7 ' + s[1] + '<span class="tt-open">Show \u25b4</span></span><span><button type="button" class="tt-min" data-t="min">Hide</button><button type="button" class="tt-x" data-t="end">End tour \u00d7</button></span></div>' +
       '<div class="tt-body">' + s[2] + '</div>' +
       '<div class="tt-row">' + (isHere(s[0].split('?')[0]) ? '' : '<button type="button" class="tt-b" data-t="here">Take me to ' + s[1] + '</button>') +
       (i > 0 ? '<button type="button" class="tt-b" data-t="back">Back</button>' : '') +
-      '<button type="button" class="tt-b pri" data-t="next">' + (last ? 'Finish' : 'Next: ' + TOUR[i + 1][1] + ' →') + '</button></div>' +
-      '<div class="tt-bar"><span style="width:' + Math.round((i + 1) / TOUR.length * 100) + '%"></span></div>';
+      '<button type="button" class="tt-b pri" data-t="next">' + (last ? 'Finish' : 'Next: ' + T.steps[i + 1][1] + ' \u2192') + '</button></div>' +
+      '<div class="tt-bar"><span style="width:' + Math.round((i + 1) / n * 100) + '%"></span></div>';
     var MKEY = 'of-tour-min';
     try { if (sessionStorage.getItem(MKEY) === '1') bar.classList.add('mini'); } catch (e) {}
     document.body.appendChild(bar);
@@ -140,10 +155,10 @@
       if (bar.classList.contains('mini')) { bar.classList.remove('mini'); try { sessionStorage.removeItem(MKEY); } catch (x) {} return; }
       var t = e.target.getAttribute('data-t'); if (!t) return;
       if (t === 'min') { bar.classList.add('mini'); try { sessionStorage.setItem(MKEY, '1'); } catch (x) {} return; }
-      if (t === 'end') { setTour(-1); bar.remove(); return; }
-      if (t === 'here') { location.href = s[0]; return; }
-      if (t === 'back') { setTour(i - 1); location.href = TOUR[i - 1][0]; return; }
-      if (t === 'next') { if (last) { setTour(-1); location.href = 'Start.html#done'; } else { setTour(i + 1); location.href = TOUR[i + 1][0]; } }
+      if (t === 'end') { setTour(null); bar.remove(); return; }
+      if (t === 'here') { go(s[0]); return; }
+      if (t === 'back') { setTour(ts.id, i - 1); go(T.steps[i - 1][0]); return; }
+      if (t === 'next') { if (last) { setTour(null); go('Start.html#done-' + ts.id); } else { setTour(ts.id, i + 1); go(T.steps[i + 1][0]); } }
     });
   }
 })();

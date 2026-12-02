@@ -25,7 +25,7 @@ An interactive prototype of a B2B wholesale ordering portal for a Western Canadi
 
 ## Demo-ready
 
-- **Start here page** (`/start`) explains the problem, how the pieces fit together and the key decisions, and launches an 8-step guided tour. A bar at the bottom of each screen says what to try and where to go next.
+- **Start here page** (`/start`) explains the problem, how the pieces fit together and the key decisions. It offers two doors: a 5-step buyer tour (a retailer ordering for several stores) and a 5-step team tour (the distributor's back office), plus a full 8-step tour through both. A bar at the bottom of each screen says what to try and where to go next.
 - **Reset demo data** in the Prototype screens menu puts everything back to the sample state.
 - **No dead ends:** menu links, quick filters, producers and rails open the Flower page pre-filtered (for example `/flower?tag=Craft` or `/flower?sale=1`). Anything outside the demo's scope shows a short note instead of doing nothing.
 - **No outside dependencies:** React and the fonts are self-hosted, so the demo runs even if a CDN is down.
