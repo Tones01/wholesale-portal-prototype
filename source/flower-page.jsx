@@ -71,7 +71,7 @@ function FlowerRow({ p, variants, editing, onPrice, qtys, setQty, inCart, last, 
         <div style={{ display:'flex', alignItems:'center', gap:6, minWidth:0, flexWrap:'wrap' }}>
           <a href={'Product Detail.html?id=' + p.id} onClick={e => e.stopPropagation()} style={{ fontSize:15.5, fontWeight:500, color:'var(--forest)', marginRight:2, textDecoration:hover ? 'underline' : 'none', textUnderlineOffset:3 }}>{p.name}</a>
           <Badge tone={TYPE_TONE[p.type]} variant="soft" style={{ fontSize:11, padding:'3px 8px' }}>{p.type}</Badge>
-          {any && <Badge tone="ochre" variant="soft" style={{ fontSize:11, padding:'3px 8px' }}>Your price</Badge>}
+          {p.variants[0].sale ? <Badge tone="ochre" variant="solid" style={{ fontSize:11, padding:'3px 8px' }}>{'Sale \u2212' + p.variants[0].sale + '% \u00b7 ends ' + shortDay(p.variants[0].saleEnd)}</Badge> : any && <Badge tone="ochre" variant="soft" style={{ fontSize:11, padding:'3px 8px' }}>Your price</Badge>}
           <InCartPill id={p.id} style={{ height:22, fontSize:11.5 }} />
         </div>
         <div style={{ fontSize:12.5, color:'var(--text-muted)', fontVariantNumeric:'tabular-nums', textWrap:'pretty' }}>{p.producer} · THC {p.thc} · {vs.map(v => v.size).join(', ')}</div>

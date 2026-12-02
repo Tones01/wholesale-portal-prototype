@@ -138,11 +138,11 @@ const COLLECTIONS = [
 function CollectionCard({ c }) {
   const [hover, setHover] = useState(false);
   return React.createElement('a', {
-    href: '#', onMouseEnter: () => setHover(true), onMouseLeave: () => setHover(false),
+    href: '#' + c.id, onMouseEnter: () => setHover(true), onMouseLeave: () => setHover(false),
     style: { ...card, overflow: 'hidden', display: 'flex', flexDirection: 'column', color: 'var(--forest)', transition: 'box-shadow 200ms, transform 200ms', boxShadow: hover ? 'var(--shadow-md)' : 'none', transform: hover ? 'translateY(-2px)' : 'none' },
   },
     React.createElement('div', { style: { position: 'relative', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2, background: 'var(--white)', borderBottom: '1px solid var(--ivory-300)' } },
-      c.items.map(i => React.createElement(Thumb, { key: i, cat: PRODUCTS[i].cat })),
+      [0, 1, 2, 3].map(i => React.createElement(Thumb, { key: i, cat: (c.items[i % c.items.length] || {}).cat || 'Flower' })),
       c.tag && React.createElement('div', { style: { position: 'absolute', top: 10, left: 10 } }, React.createElement(OFds.Badge, { tone: c.tag === 'Exclusive' ? 'ochre' : 'forest', variant: 'solid', style: { fontSize: 11 } }, c.tag))),
     React.createElement('div', { style: { padding: '16px 18px 18px', display: 'flex', flexDirection: 'column', gap: 4, flex: 1 } },
       React.createElement('div', { className: 'of-eyebrow', style: { fontSize: 11 } }, c.by),
@@ -154,15 +154,22 @@ function CollectionCard({ c }) {
 
 function CollectionsBand() {
   const n = useCols(4, 210);
+  const [merch] = useMerch();
+  const tiles = homeCollections(merch).filter(c => c.tile).map(c => {
+    const items = collectionProducts(c, merch).map(cardProductFor);
+    const cases = items.map(p => p.casePrice);
+    return { id: c.id, title: c.title, by: c.eyebrow, count: items.length, items, tag: (c.rules || []).some(r => r.field === 'sale') ? 'Sale' : null,
+      range: items.length ? money(Math.min(...cases)) + '–' + money(Math.max(...cases)) + ' / case' : 'No products yet' };
+  }).filter(t => t.count);
+  if (!tiles.length) return null;
+  const shown = tiles.slice(0, n === 3 ? 3 : 4);
   return React.createElement('section', { style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px 56px' } },
-    React.createElement(RailHeadV2, { eyebrow: 'Curated for your shelf', title: 'Featured collections', count: '4 collections \u00b7 56 SKUs', cta: 'All collections' }),
+    React.createElement(RailHeadV2, { eyebrow: 'Curated for your shelf', title: 'Featured collections', count: shown.length + ' collections · ' + shown.reduce((t, c) => t + c.count, 0) + ' SKUs', cta: 'All collections' }),
     React.createElement('div', { className: 'of-scroll-row', style: { display: 'grid', gridTemplateColumns: 'repeat(' + n + ', 1fr)', gap: 16 } },
-      COLLECTIONS.slice(0, n === 3 ? 3 : 4).map((c, i) => React.createElement(CollectionCard, { key: i, c })),
+      shown.map(c => React.createElement(CollectionCard, { key: c.id, c })),
     ),
   );
 }
-
-/* ============ Browse by producer ============ */
 const PRODUCERS = [
   ['North 40 Farms', 'Rosthern, SK', 18, 'Flower \u00b7 Pre-Roll'],
   ['Wheatland Extracts', 'Regina, SK', 14, 'Concentrate \u00b7 Vape'],
@@ -200,12 +207,12 @@ const LAST_SIZE = { 'Prairie Haze': '3.5 g', 'Northern Lights': '7 g' };
 const slugify = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 function cardModel(p) {
   const f = (window.FLOWER_SEED || []).find(x => x.name === p.name);
-  if (f) return { id: f.id, sku: f.sku, producer: f.producer, vs: f.variants.map(v => {
+  if (f) return { id: f.id, sku: f.sku, producer: f.producer, sale: f.variants[0].sale || 0, saleEnd: f.variants[0].saleEnd || '', vs: f.variants.map(v => {
     const eff = (v.your !== '' && !isNaN(Number(v.your))) ? Number(v.your) : Number(v.reg);
     return { size: v.size, unit: eff, reg: Number(v.reg), perCase: v.cs, casePrice: Math.round(eff * v.cs * 100) / 100, stock: v.stock };
   }) };
   const m = /(\d+)\s*cs/.exec(p.stock || '');
-  return { id: 'lp-' + slugify(p.name), sku: skuOf(p), producer: p.brand, vs: [{ size: p.size, unit: p.unit, reg: p.unit, perCase: parseInt(p.caseSize, 10) || 0, casePrice: p.casePrice, stock: m ? Number(m[1]) : 60 }] };
+  return { id: 'lp-' + slugify(p.name), sku: skuOf(p), producer: p.brand, sale: p.sale || 0, saleEnd: p.saleEnd || '', vs: [{ size: p.size, unit: p.unit, reg: p.reg || p.unit, perCase: parseInt(p.caseSize, 10) || 0, casePrice: p.casePrice, stock: m ? Number(m[1]) : 60 }] };
 }
 const cellKey = (m, v, st) => m.id + '|' + v.size + '|' + st.id;
 
@@ -283,8 +290,11 @@ function ProductCardV2({ p, density }) {
           React.createElement('div', { style: { display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' } },
             React.createElement('span', { style: { fontSize: 21, fontWeight: 400, color: 'var(--forest)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' } }, money(v.casePrice)),
             React.createElement('span', { style: { fontSize: 12, color: 'var(--text-muted)' } }, '/ case'),
-            v.unit < v.reg && React.createElement('span', { style: { fontSize: 11, fontWeight: 600, color: 'var(--ochre-600)' } }, 'Your price')),
-          React.createElement('div', { style: { fontSize: 12, color: 'var(--text-caption)', fontVariantNumeric: 'tabular-nums' } }, money(v.unit) + ' / unit · ' + v.perCase + ' / case')),
+            v.unit < v.reg && React.createElement('span', { style: { fontSize: 11, fontWeight: 600, color: 'var(--ochre-600)' } }, m.sale ? 'Sale \u2212' + m.sale + '%' : 'Your price')),
+          React.createElement('div', { style: { fontSize: 12, color: 'var(--text-caption)', fontVariantNumeric: 'tabular-nums' } },
+            v.unit < v.reg && React.createElement('s', { style: { marginRight: 6 } }, money(v.reg)),
+            money(v.unit) + ' / unit · ' + v.perCase + ' / case'),
+          m.sale > 0 && m.saleEnd && React.createElement('div', { style: { fontSize: 11.5, fontWeight: 600, color: 'var(--ochre-600)', marginTop: 2 } }, 'Sale ends ' + shortDay(m.saleEnd))),
         React.createElement('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 500, color: low ? 'var(--ochre-600)' : 'var(--status-positive)', whiteSpace: 'nowrap' } },
           React.createElement('span', { style: { width: 6, height: 6, borderRadius: '50%', background: 'currentColor' } }), low ? 'Low · ' + v.stock + ' cs' : v.stock + ' cs in stock')),
       React.createElement('div', { className: 'oc-grid', style: { gridTemplateColumns: 'repeat(' + stores.length + ', minmax(0, 1fr))' } },
@@ -328,6 +338,8 @@ function App() {
   const [shopOpen, setShopOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [lines, setLines] = useSharedLines();
+  const [merch] = useMerch();
+  const homeRails = homeCollections(merch).map(c => ({ ...c, items: collectionProducts(c, merch).map(cardProductFor) })).filter(c => c.items.length);
   useEffect(() => { if (location.hash.length > 1) { const el = document.getElementById(location.hash.slice(1)); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 60); } }, []);
   const cartCount = lines.reduce((s, l) => s + l.qty, 0);
   const cartTotal = lines.reduce((s, l) => s + l.p.casePrice * l.qty, 0);
@@ -344,10 +356,10 @@ function App() {
       React.createElement(CollectionsBand, null),
       React.createElement(OrderingFor, null),
       React.createElement(Rail, { id: 'reorder', eyebrow: 'Based on your last six orders', title: 'Reorder your regulars', count: '48 SKUs', items: PRODUCTS.slice(0, 4), cols, density }),
+      homeRails[0] && React.createElement(Rail, { key: homeRails[0].id, id: homeRails[0].id, eyebrow: homeRails[0].eyebrow, title: homeRails[0].title, count: homeRails[0].items.length + ' SKUs', items: homeRails[0].items, cols, density }),
       React.createElement(ProducerGrid, null),
       React.createElement(PromoBanner, { accent }),
-      React.createElement(Rail, { eyebrow: 'Just landed', title: 'New this week', count: '37 SKUs', items: PRODUCTS.slice(4, 8), cols, density }),
-      React.createElement(Rail, { eyebrow: 'Limited time \u00b7 ends Friday', title: 'On sale', count: '21 SKUs', items: PRODUCTS.slice(1, 5), cols, density }),
+      homeRails.slice(1).map(c => React.createElement(Rail, { key: c.id, id: c.id, eyebrow: c.eyebrow, title: c.title, count: c.items.length + ' SKUs', items: c.items, cols, density })),
     ),
     React.createElement(Footer, null),
     React.createElement(CartDrawer, { open: cartOpen, onClose: () => setCartOpen(false), lines, setLines }),

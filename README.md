@@ -17,11 +17,15 @@ An interactive prototype of a B2B wholesale ordering portal for a Western Canadi
 **Back office**
 - **Order queue:** incoming retailer orders moving through Submitted, Claimed, Entered (keyed into the ERP) and Confirmed.
 - **Product catalogue:** admin view for maintaining SKUs, producers, pricing and case sizes.
+- **Collections:** Shopify-style collections that control the home page. Smart collections fill themselves from rules (tag, category, producer, on sale); manual ones are hand-picked. Set the home page order, feature a collection as a tile, schedule start and end dates, and keep drafts.
+- **Tags:** create, rename and delete tags, and add or remove them on many products at once. Tags drive smart collections and the buyer filters.
+- **Sale prices:** percent off with start and end dates and who funds it (supplier or Open Fields). Live, scheduled and ended sales show at a glance, and buyers see the sale badge, the crossed-out regular price and the end date everywhere.
 
 ## Design decisions
 
 - **Desktop first, phone friendly.** Wholesale buyers place large, multi-store orders at a desk, so the layout is designed for dense, scannable ordering on a laptop. On a phone, product rows swipe, the header stacks, and the size-by-store grid stacks so all three stores stay visible.
 - **Multi-store first.** Pricing, ordering, invoices and notices all work per store or rolled up, because that's how chain retailers actually buy.
+- **Merchandising without dev tickets.** The team sets collections, tags and sale prices themselves, and the home page updates on its own. Everything a buyer sees is driven by that data, not hard-coded.
 - **Fits the existing order desk.** The order queue mirrors how orders are keyed into the ERP today, so the portal can launch without replacing back-office systems.
 
 ## Running it

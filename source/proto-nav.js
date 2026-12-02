@@ -8,12 +8,16 @@
       ['Account.html', 'Account & stores']]],
     ['Back office', [
       ['Order Queue.html', 'Order queue'],
-      ['Product Catalog.html', 'Product catalogue']]]
+      ['Product Catalog.html', 'Product catalogue'],
+      ['Merchandising.html#collections', 'Collections'],
+      ['Merchandising.html#tags', 'Tags'],
+      ['Merchandising.html#sales', 'Sale prices']]]
   ];
   var path = decodeURIComponent(location.pathname);
   var isHere = function (h) {
     if (h === '/' || h === 'Wholesale Landing v2.html') return path === '/' || /\/(index|Wholesale Landing v2)(\.html)?$/.test(path);
-    var n = h.replace(/^\//, '');
+    var n = h.replace(/^\//, '').split('#')[0];
+    if (h.indexOf('#') > -1 && h.split('#')[1] !== (location.hash.slice(1) || 'collections')) return false;
     return path === '/' + n || path === '/' + n + '.html' || path.slice(-n.length - 1) === '/' + n;
   };
   var css = '#pnav{position:fixed;left:16px;bottom:16px;z-index:9999;font:500 13px/1.3 "Hanken Grotesk",system-ui,sans-serif}' +

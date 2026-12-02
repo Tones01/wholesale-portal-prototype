@@ -88,7 +88,7 @@ function ProductDetail() {
               <InCartPill id={p.id} detail />
               <OFD.Badge tone="forest" variant="soft">THC {p.thc}</OFD.Badge>
               <OFD.Badge tone="forest" variant="soft">CBD {p.cbd}</OFD.Badge>
-              {pdHasYour(v) && <OFD.Badge tone="ochre" variant="soft">Your price</OFD.Badge>}
+              {v.sale ? <OFD.Badge tone="ochre" variant="solid">{'Sale \u2212' + v.sale + '% \u00b7 ends ' + shortDay(v.saleEnd)}</OFD.Badge> : pdHasYour(v) && <OFD.Badge tone="ochre" variant="soft">Your price</OFD.Badge>}
               {p.tags.map(t => <OFD.Badge key={t} tone={TAG_TONE[t]} variant="soft">{t}</OFD.Badge>)}
             </div>
           </div>
