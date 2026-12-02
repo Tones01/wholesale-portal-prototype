@@ -1,7 +1,7 @@
 const fs=require('fs'),path=require('path'),{minify}=require('terser');
 const DS='_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4';const ROOT=path.join(__dirname,'..'),D=path.join(ROOT,'.build'),O=path.join(ROOT,'site');
 fs.rmSync(O,{recursive:true,force:true});fs.mkdirSync(O,{recursive:true});
-const MAP={'Wholesale Landing v2.html':'index.html','Portal Login.html':'login.html','Flower Category.html':'flower.html','Product Detail.html':'product.html','Account.html':'account.html','Order Queue.html':'orders.html','Product Catalog.html':'catalogue.html','Merchandising.html':'merchandising.html'};
+const MAP={'Wholesale Landing v2.html':'index.html','Portal Login.html':'login.html','Flower Category.html':'flower.html','Product Detail.html':'product.html','Account.html':'account.html','Order Queue.html':'orders.html','Product Catalog.html':'catalogue.html','Merchandising.html':'merchandising.html','Retail Accounts.html':'accounts.html'};
 const fix=s=>{for(const [a,b] of Object.entries(MAP)){const u=b==='index.html'?'/':'/'+b.replace('.html','');
   s=s.split(encodeURI(a)).join(u).split(a+'#').join(u+'#').split(a+'?').join(u+'?').split("'"+a+"'").join("'"+u+"'").split('"'+a+'"').join('"'+u+'"');}return s;};
 (async()=>{

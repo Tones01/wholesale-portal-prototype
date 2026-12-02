@@ -68,7 +68,7 @@ function PHeader() {
         <a href="Order Queue.html" style={{ height:36, padding:'0 14px', display:'inline-flex', alignItems:'center', borderRadius:'var(--radius-md)', fontSize:14.5, fontWeight:500, color:'var(--forest)' }}>Orders</a>
         <a href="Product Catalog.html" aria-current="page" style={{ height:36, padding:'0 14px', display:'inline-flex', alignItems:'center', borderRadius:'var(--radius-md)', fontSize:14.5, fontWeight:600, color:'var(--forest)', background:'var(--ivory-200)' }}>Catalogue</a>
         {[['Merchandising.html#collections', 'Collections'], ['Merchandising.html#tags', 'Tags'], ['Merchandising.html#sales', 'Sale prices']].map(([href, l]) => <a key={l} href={href} style={{ height:36, padding:'0 13px', display:'inline-flex', alignItems:'center', borderRadius:'var(--radius-md)', fontSize:14.5, fontWeight:500, color:'var(--forest)', whiteSpace:'nowrap' }}>{l}</a>)}
-        <span title="Not built in this prototype" style={{ height:36, padding:'0 12px', display:'inline-flex', alignItems:'center', fontSize:14, color:'var(--text-caption)', cursor:'default', whiteSpace:'nowrap' }}>Retail accounts</span>
+        <a href="Retail Accounts.html" style={{ height:36, padding:'0 13px', display:'inline-flex', alignItems:'center', borderRadius:'var(--radius-md)', fontSize:14.5, fontWeight:500, color:'var(--forest)', whiteSpace:'nowrap' }}>Retail accounts</a>
       </nav>
       <span style={{ flex:1 }}></span>
       <a href="Wholesale Landing v2.html" style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:13.5, fontWeight:600, color:'var(--forest)', whiteSpace:'nowrap' }}>View as buyer →</a>

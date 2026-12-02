@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Open Fields — Order Queue · Back office</title>
+<title>Open Fields — Orders · Back office</title>
 <link rel="stylesheet" href="/ds/tokens/fonts.css">
 <link rel="stylesheet" href="/ds/tokens/colors.css">
 <link rel="stylesheet" href="/ds/tokens/typography.css">
@@ -31,6 +31,17 @@
     color: var(--text-muted);
   }
   image-slot, .slot-layer, .slot-cue { display: none !important; }
+  .bo-scroll { overflow-x: auto; }
+  .mc-row { min-width: 940px; }
+  .mt-row { min-width: 720px; }
+  .ms-row { min-width: 1180px; }
+  .ot-row { min-width: 1060px; }
+  input[type="date"] { font-family: inherit; }
+  @media (max-width: 760px) {
+    .mt-grid { grid-template-columns: 1fr !important; }
+    .mc-2col, .mc-rule { grid-template-columns: 1fr !important; }
+    .mc-rule > span { display: none; }
+  }
 </style>
 <link rel="stylesheet" href="/responsive.css">
 <script>document.addEventListener("error",function(t){t.target&&"IMG"===t.target.tagName&&(t.target.style.visibility="hidden")},!0);</script>
@@ -41,8 +52,9 @@
 <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
 <script src="/ds/_ds_bundle.js"></script>
-<script src="/tweaks-panel.js"></script>
-<script src="/order-ops.js"></script>
+<script src="/landing-components.js"></script>
+<script src="/bo-kit.js"></script>
+<script src="/orders.js"></script>
 <script src="/proto-nav.js"></script>
 </body>
 </html>

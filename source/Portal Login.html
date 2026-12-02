@@ -126,8 +126,63 @@ function GoogleMark() {
 }
 
 // The form itself — reused across every layout mode.
+function ApplyForm({ accent, centered, onBack }) {
+  const [f, setF] = useState({ business: '', contact: '', email: '', licence: '', stores: '1', city: '', note: '' });
+  const [err, setErr] = useState('');
+  const [sent, setSent] = useState(false);
+  const set = k => e => { setF({ ...f, [k]: e.target.value }); setErr(''); };
+  const box = { width: '100%', height: 44, padding: '0 14px', border: '1px solid var(--ivory-300)', borderRadius: 'var(--radius-md)', fontFamily: 'inherit', fontSize: 15, color: 'var(--forest)', background: 'var(--white)', boxSizing: 'border-box' };
+  const lbl = t => <span style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: 'var(--forest)', marginBottom: 6 }}>{t}</span>;
+  const submit = e => {
+    e.preventDefault();
+    if (!f.business.trim() || !f.contact.trim()) return setErr('Enter your business and your name.');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) return setErr('Enter a valid work email.');
+    if (!f.licence.trim()) return setErr('Enter your retail licence number.');
+    let list = []; try { list = JSON.parse(localStorage.getItem('of-account-requests-v1') || '[]'); } catch (x) {}
+    list.unshift({ id: 'r-' + Date.now().toString(36), business: f.business.trim(), contact: f.contact.trim(), email: f.email.trim(), licence: f.licence.trim(), stores: Math.max(1, parseInt(f.stores, 10) || 1), city: f.city.trim(), note: f.note.trim(), at: new Date().toISOString().slice(0, 10), fromPortal: true });
+    try { localStorage.setItem('of-account-requests-v1', JSON.stringify(list)); } catch (x) {}
+    setSent(true);
+  };
+  const wrap = { width: '100%', maxWidth: 400, textAlign: centered ? 'center' : 'left' };
+  if (sent) return (
+    <div style={wrap}>
+      <div style={{ height: 2, width: 40, background: accent, margin: centered ? '0 auto 18px' : '0 0 18px' }} />
+      <div className="of-eyebrow">Application sent</div>
+      <h1 style={{ fontFamily: 'var(--font-sans)', fontWeight: 300, fontSize: 36, letterSpacing: '-0.02em', color: 'var(--forest)', margin: '10px 0 12px' }}>Thanks, {f.contact.split(' ')[0]}.</h1>
+      <p style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--text-body)', margin: '0 0 22px' }}>We'll check your licence and set up {f.business} within one business day. You'll get an email at {f.email} to set your password.</p>
+      <a href="Retail Accounts.html#requests" style={{ display: 'inline-block', fontSize: 14, fontWeight: 600, marginBottom: 18 }}>See it arrive in the back office →</a>
+      <div><button type="button" onClick={onBack} style={{ border: 'none', background: 'transparent', padding: 0, fontFamily: 'inherit', fontSize: 14, color: 'var(--text-muted)', cursor: 'pointer', textDecoration: 'underline' }}>Back to sign in</button></div>
+    </div>
+  );
+  return (
+    <form onSubmit={submit} style={wrap} noValidate>
+      <div style={{ height: 2, width: 40, background: accent, margin: centered ? '0 auto 18px' : '0 0 18px' }} />
+      <div className="of-eyebrow">New retailer</div>
+      <h1 style={{ fontFamily: 'var(--font-sans)', fontWeight: 300, fontSize: 36, letterSpacing: '-0.02em', color: 'var(--forest)', margin: '10px 0 8px' }}>Apply for an account.</h1>
+      <p style={{ fontSize: 14.5, lineHeight: 1.55, color: 'var(--text-muted)', margin: '0 0 20px' }}>Licensed Saskatchewan and Manitoba retailers only. We reply within one business day.</p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14, textAlign: 'left' }}>
+        <label>{lbl('Business name')}<input style={box} value={f.business} onChange={set('business')} placeholder="Your store's legal name" /></label>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          <label>{lbl('Your name')}<input style={box} value={f.contact} onChange={set('contact')} /></label>
+          <label>{lbl('Work email')}<input style={box} type="email" value={f.email} onChange={set('email')} placeholder="you@yourshop.co" /></label>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 0.8fr', gap: 10 }}>
+          <label>{lbl('Retail licence number')}<input style={box} value={f.licence} onChange={set('licence')} placeholder="CRSA-SK-00000" /></label>
+          <label>{lbl('Stores')}<input style={box} type="number" min="1" value={f.stores} onChange={set('stores')} /></label>
+        </div>
+        <label>{lbl('City')}<input style={box} value={f.city} onChange={set('city')} placeholder="Saskatoon, SK" /></label>
+        {err && <span role="alert" style={{ fontSize: 13.5, color: '#A3322A' }}>{err}</span>}
+        <Button variant="primary" size="lg" fullWidth type="submit">Send application</Button>
+        <button type="button" onClick={onBack} style={{ border: 'none', background: 'transparent', padding: 0, fontFamily: 'inherit', fontSize: 14, color: 'var(--text-muted)', cursor: 'pointer', textDecoration: 'underline' }}>Back to sign in</button>
+      </div>
+    </form>
+  );
+}
+
 function FormCard({ accent, centered = false }) {
   const [showPw, setShowPw] = useState(false);
+  const [apply, setApply] = useState(false);
+  if (apply) return <ApplyForm accent={accent} centered={centered} onBack={() => setApply(false)} />;
   return (
     <div style={{ width: '100%', maxWidth: 400, textAlign: centered ? 'center' : 'left' }}>
       <div style={{ height: 2, width: 40, background: accent, margin: centered ? '0 auto 18px' : '0 0 18px' }} />
@@ -173,7 +228,7 @@ function FormCard({ accent, centered = false }) {
       </div>
 
       <p style={{ fontSize: 14, color: 'var(--text-muted)', textAlign: 'center', margin: '28px 0 0' }}>
-        New retailer? <a href="#" style={{ fontWeight: 600 }}>Apply for a buyer account</a>
+        New retailer? <a href="#" onClick={e => { e.preventDefault(); setApply(true); }} style={{ fontWeight: 600 }}>Apply for a buyer account</a>
       </p>
     </div>
   );

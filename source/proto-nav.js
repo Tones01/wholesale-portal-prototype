@@ -7,11 +7,12 @@
       ['Product Detail.html', 'Product detail'],
       ['Account.html', 'Account & stores']]],
     ['Back office', [
-      ['Order Queue.html', 'Order queue'],
+      ['Order Queue.html', 'Orders (from D365)'],
       ['Product Catalog.html', 'Product catalogue'],
       ['Merchandising.html#collections', 'Collections'],
       ['Merchandising.html#tags', 'Tags'],
-      ['Merchandising.html#sales', 'Sale prices']]]
+      ['Merchandising.html#sales', 'Sale prices'],
+      ['Retail Accounts.html', 'Retail accounts']]]
   ];
   var path = decodeURIComponent(location.pathname);
   var isHere = function (h) {

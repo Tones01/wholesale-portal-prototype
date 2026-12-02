@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open Fields — Retail accounts · Back office</title>
+<link rel="stylesheet" href="/ds/tokens/fonts.css">
+<link rel="stylesheet" href="/ds/tokens/colors.css">
+<link rel="stylesheet" href="/ds/tokens/typography.css">
+<link rel="stylesheet" href="/ds/tokens/spacing.css">
+<link rel="stylesheet" href="/ds/tokens/effects.css">
+<link rel="stylesheet" href="/ds/tokens/base.css">
+<link rel="stylesheet" href="/ds/styles.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, 'Hanken Grotesk', system-ui, sans-serif);
+    background: var(--white, #fff);
+    color: var(--text-body, #272D2A);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--forest); text-decoration: none; transition: opacity 160ms; }
+  a:hover { opacity: 0.62; }
+  input::placeholder { color: var(--text-caption); }
+  ::selection { background: var(--ochre-100); }
+  .of-eyebrow {
+    font-family: var(--font-sans);
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  image-slot, .slot-layer, .slot-cue { display: none !important; }
+  .bo-scroll { overflow-x: auto; }
+  .mc-row { min-width: 940px; }
+  .mt-row { min-width: 720px; }
+  .ms-row { min-width: 1180px; }
+  .ot-row { min-width: 1060px; }
+  .ra-row { min-width: 900px; }
+  input[type="date"] { font-family: inherit; }
+  @media (max-width: 760px) {
+    .mt-grid { grid-template-columns: 1fr !important; }
+    .mc-2col, .mc-rule { grid-template-columns: 1fr !important; }
+    .mc-rule > span { display: none; }
+  }
+</style>
+<link rel="stylesheet" href="/responsive.css">
+<script>document.addEventListener("error",function(t){t.target&&"IMG"===t.target.tagName&&(t.target.style.visibility="hidden")},!0);</script>
+</head>
+<body>
+<script src="/demo-bar.js"></script>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+<script src="/ds/_ds_bundle.js"></script>
+<script src="/landing-components.js"></script>
+<script src="/bo-kit.js"></script>
+<script src="/accounts.js"></script>
+<script src="/proto-nav.js"></script>
+</body>
+</html>

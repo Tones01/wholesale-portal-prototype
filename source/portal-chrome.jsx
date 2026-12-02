@@ -266,13 +266,13 @@ function CartDrawer({ open, onClose, lines, setLines }) {
       ),
       done
         ? React.createElement('div', { style: { flex: 1, overflowY: 'auto', padding: 24, display: 'flex', flexDirection: 'column', gap: 12 } },
-            React.createElement('p', { style: { margin: '0 0 4px', fontSize: 14, color: 'var(--text-body)', lineHeight: 1.55 } }, 'Each store gets its own order, delivery and invoice. Your rep can see them now in the order queue.'),
+            React.createElement('p', { style: { margin: '0 0 4px', fontSize: 14, color: 'var(--text-body)', lineHeight: 1.55 } }, 'Each store gets its own order, delivery and invoice. They\u2019re already in our system as sales orders, so nothing needs re-keying.'),
             done.map(o => React.createElement('div', { key: o.id, style: { border: '1px solid var(--ivory-200)', borderRadius: 'var(--radius-md)', padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 } },
               React.createElement('div', null,
                 React.createElement('div', { style: { fontWeight: 600, color: 'var(--forest)', fontSize: 15 } }, o.storeName),
                 React.createElement('div', { style: { fontSize: 12.5, color: 'var(--text-muted)' } }, o.id + ' · ' + o.lines.reduce((s, l) => s + l.qty, 0) + ' cases')),
               React.createElement('div', { style: { fontWeight: 600, color: 'var(--forest)', fontVariantNumeric: 'tabular-nums' } }, money(o.total)))),
-            React.createElement('a', { href: 'Order Queue.html', style: { fontSize: 13.5, fontWeight: 600, marginTop: 6 } }, 'See them in the back-office order queue →'),
+            React.createElement('a', { href: 'Order Queue.html', style: { fontSize: 13.5, fontWeight: 600, marginTop: 6 } }, 'See how the back office tracks them →'),
           )
         : React.createElement('div', { style: { flex: 1, overflowY: 'auto', padding: '8px 20px 20px', display: 'flex', flexDirection: 'column', gap: 6 } },
             groups.map(g => React.createElement('section', { key: g.st.id, 'aria-label': g.st.name },
