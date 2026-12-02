@@ -62,10 +62,15 @@ const pIconBtn = { width:36, height:36, display:'inline-flex', alignItems:'cente
 function PHeader() {
   return <header style={{ position:'sticky', top:0, zIndex:30, background:'rgba(255,255,255,0.86)', backdropFilter:'blur(16px)', WebkitBackdropFilter:'blur(16px)', borderBottom:'1px solid var(--ivory-300)' }}>
     <div style={{ maxWidth:1320, margin:'0 auto', padding:'0 32px', height:64, display:'flex', alignItems:'center', gap:20 }}>
-      <OFP.Logo variant="primary" height={24} />
+      <a href="Order Queue.html" aria-label="Back office home" style={{ display:'inline-flex' }}><OFP.Logo variant="primary" height={24} /></a>
       <span style={{ width:1, height:26, background:'var(--ivory-300)' }}></span>
-      <span style={{ fontFamily:'var(--font-sans)', fontWeight:600, fontSize:15, color:'var(--forest)', whiteSpace:'nowrap' }}>Product Catalog</span>
+      <nav aria-label="Back office" style={{ display:'flex', gap:4 }}>
+        <a href="Order Queue.html" style={{ height:36, padding:'0 14px', display:'inline-flex', alignItems:'center', borderRadius:'var(--radius-md)', fontSize:14.5, fontWeight:500, color:'var(--forest)' }}>Orders</a>
+        <a href="Product Catalog.html" aria-current="page" style={{ height:36, padding:'0 14px', display:'inline-flex', alignItems:'center', borderRadius:'var(--radius-md)', fontSize:14.5, fontWeight:600, color:'var(--forest)', background:'var(--ivory-200)' }}>Catalogue</a>
+        {['Collections', 'Pricing', 'Retail accounts'].map(l => <span key={l} title="Not built in this prototype" style={{ height:36, padding:'0 12px', display:'inline-flex', alignItems:'center', fontSize:14, color:'var(--text-caption)', cursor:'default' }}>{l}</span>)}
+      </nav>
       <span style={{ flex:1 }}></span>
+      <a href="Wholesale Landing v2.html" style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:13.5, fontWeight:600, color:'var(--forest)', whiteSpace:'nowrap' }}>View as buyer →</a>
       <button title="Notifications" style={pIconBtn}><PIc name="bell" size={18} /></button>
       <div style={{ display:'flex', alignItems:'center', gap:9, paddingLeft:6 }}>
         <div style={{ width:32, height:32, borderRadius:'50%', background:'var(--sage-200)', color:'var(--forest)', display:'flex', alignItems:'center', justifyContent:'center', fontWeight:600, fontSize:13 }}>PN</div>

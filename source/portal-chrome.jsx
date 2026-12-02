@@ -132,7 +132,7 @@ function CartButton({ onCart, cartCount, children }) {
 function Header({ shopOpen, setShopOpen, cartCount, cartTotal, onCart }) {
   return React.createElement('header', { style: { position: 'sticky', top: 0, zIndex: 40, background: 'rgba(255,255,255,0.82)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', borderBottom: '1px solid var(--ivory-300)' } },
     React.createElement('div', { style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px', height: 76, display: 'flex', alignItems: 'center', gap: 28 } },
-      React.createElement('span', { style: { flex: 'none', display: 'inline-flex' } }, React.createElement(window.OpenFieldsDesignSystem_f61653.Logo, { variant: 'primary', height: 26 })),
+      React.createElement('a', { href: 'Wholesale Landing v2.html', 'aria-label': 'Open Fields home', style: { flex: 'none', display: 'inline-flex' } }, React.createElement(window.OpenFieldsDesignSystem_f61653.Logo, { variant: 'primary', height: 26 })),
       React.createElement('button', {
         onClick: () => setShopOpen(v => !v),
         style: {
@@ -148,7 +148,7 @@ function Header({ shopOpen, setShopOpen, cartCount, cartTotal, onCart }) {
         React.createElement('input', { placeholder: 'Search producers, products, SKUs…', style: { flex: 1, border: 'none', outline: 'none', background: 'transparent', fontFamily: 'var(--font-sans)', fontSize: 15, color: 'var(--forest)' } }),
         React.createElement('kbd', { style: { fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--text-caption)', border: '1px solid var(--ivory-300)', borderRadius: 5, padding: '2px 7px' } }, '⌘K'),
       ),
-      React.createElement('a', { href: '#', style: { display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500, color: 'var(--forest)' } },
+      React.createElement('a', { href: 'Wholesale Landing v2.html#reorder', style: { display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500, color: 'var(--forest)' } },
         React.createElement(Lu, { name: 'reorder', size: 18 }), React.createElement('span', { className: 'hdr-label' }, 'Reorder')),
       React.createElement('a', { href: 'Account.html', style: { display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500, color: 'var(--forest)' } },
         React.createElement(Lu, { name: 'user', size: 18 }), React.createElement('span', { className: 'hdr-label' }, 'Account')),
@@ -296,7 +296,7 @@ function CartDrawer({ open, onClose, lines, setLines }) {
 function Footer() {
   return React.createElement('footer', { style: { background: 'var(--white)', borderTop: '1px solid var(--ivory-300)' } },
     React.createElement('div', { style: { maxWidth: 1240, margin: '0 auto', padding: '48px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 20 } },
-      React.createElement(window.OpenFieldsDesignSystem_f61653.Logo, { variant: 'primary', height: 24 }),
+      React.createElement('a', { href: 'Wholesale Landing v2.html', 'aria-label': 'Open Fields home', style: { display: 'inline-flex' } }, React.createElement(window.OpenFieldsDesignSystem_f61653.Logo, { variant: 'primary', height: 24 })),
       React.createElement('div', { style: { fontSize: 12.5, color: 'var(--text-caption)' } }, '© 2026 Open Fields Distribution · Wholesale portal for licensed retailers only'),
       React.createElement('div', { style: { display: 'flex', gap: 22, fontSize: 13.5 } },
         React.createElement('a', { href: '#' }, 'Order guide'),

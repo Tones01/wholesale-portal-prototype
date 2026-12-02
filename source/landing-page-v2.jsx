@@ -309,10 +309,10 @@ function OrderingFor() {
         store ? 'Every product shows one box for this store.' : 'Every product shows a box per store.', ' Type a case count and it goes straight to your cart. Tab moves to the next box.')));
 }
 
-function Rail({ eyebrow, title, count, items, cols, density, onAdd }) {
+function Rail({ id, eyebrow, title, count, items, cols, density }) {
   const fit = useCols(cols, density === 'compact' ? 340 : 240);
   const n = density === 'compact' ? Math.max(2, Math.min(fit, cols - 1)) : fit;
-  return React.createElement('section', { style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px 64px' } },
+  return React.createElement('section', { id, style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px 64px', scrollMarginTop: 96 } },
     React.createElement(RailHeadV2, { eyebrow, title, count, cta: 'View all' }),
     React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(' + n + ', 1fr)', gap: 16 } },
       items.slice(0, n).map((p, i) => React.createElement(ProductCardV2, { key: i, p, density })),
@@ -327,6 +327,7 @@ function App() {
   const [shopOpen, setShopOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [lines, setLines] = useSharedLines();
+  useEffect(() => { if (location.hash.length > 1) { const el = document.getElementById(location.hash.slice(1)); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 60); } }, []);
   const cartCount = lines.reduce((s, l) => s + l.qty, 0);
   const cartTotal = lines.reduce((s, l) => s + l.p.casePrice * l.qty, 0);
 
@@ -341,7 +342,7 @@ function App() {
       React.createElement(CategoryStrip, { onOpen: () => setShopOpen(true) }),
       React.createElement(CollectionsBand, null),
       React.createElement(OrderingFor, null),
-      React.createElement(Rail, { eyebrow: 'Based on your last six orders', title: 'Reorder your regulars', count: '48 SKUs', items: PRODUCTS.slice(0, 4), cols, density }),
+      React.createElement(Rail, { id: 'reorder', eyebrow: 'Based on your last six orders', title: 'Reorder your regulars', count: '48 SKUs', items: PRODUCTS.slice(0, 4), cols, density }),
       React.createElement(ProducerGrid, null),
       React.createElement(PromoBanner, { accent }),
       React.createElement(Rail, { eyebrow: 'Just landed', title: 'New this week', count: '37 SKUs', items: PRODUCTS.slice(4, 8), cols, density }),
