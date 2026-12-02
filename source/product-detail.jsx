@@ -31,6 +31,15 @@ function SlotImage({ id, placeholder, radius = 'var(--radius-lg)', glyph = true 
   </div>;
 }
 
+// Next Thursday delivery for orders in by Tuesday 3 pm (local time).
+function pdNextDelivery() {
+  const now = new Date(), d = new Date(now); d.setHours(15, 0, 0, 0);
+  d.setDate(d.getDate() + ((2 - d.getDay() + 7) % 7));
+  if (d <= now) d.setDate(d.getDate() + 7);
+  const thu = new Date(d); thu.setDate(d.getDate() + 2);
+  const f = (x, o) => x.toLocaleDateString('en-CA', o);
+  return 'Delivers ' + f(thu, { weekday:'long', month:'short', day:'numeric' }) + ' · order by ' + f(d, { weekday:'short' }) + ' 3 pm';
+}
 function ProductDetail() {
   const id = new URLSearchParams(location.search).get('id') || 'f13';
   const p = FLOWER_SEED.find(x => x.id === id) || FLOWER_SEED[0];
@@ -93,7 +102,7 @@ function ProductDetail() {
           <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
             <div style={{ display:'flex', alignItems:'baseline', justifyContent:'space-between', flexWrap:'wrap', gap:'4px 12px' }}>
               <span className="of-eyebrow" style={{ fontSize:11 }}>Order by store</span>
-              <span style={{ fontSize:12.5, color:'var(--text-caption)', whiteSpace:'nowrap' }}>Cases · before tax &amp; excise</span>
+              <span style={{ fontSize:12.5, color:'var(--text-caption)', whiteSpace:'nowrap' }}>Cases go straight to your cart · before tax &amp; excise</span>
             </div>
             <div style={{ border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-md)', background:'var(--white)', overflowX:'auto' }}>
               <div className="pm-min" style={{ minWidth:520 }}>
@@ -102,7 +111,6 @@ function ProductDetail() {
               </div>
             </div>
           </div>
-          <PmCartLine sum={sum} label="for this product" onView={() => setCartOpen(true)} style={{ padding:'14px 16px', borderRadius:'var(--radius-md)', background:sum.cases ? '#E3F1E7' : 'var(--ivory)', border:'1px solid ' + (sum.cases ? '#BFDCC8' : 'var(--ivory-300)') }} />
 
           <div style={{ display:'grid', gridTemplateColumns:'repeat(3, minmax(0,1fr))', gap:16, padding:'16px 0', borderTop:'1px solid var(--ivory-300)', borderBottom:'1px solid var(--ivory-300)' }}>
             <Fact label="Net weight" value={`${v.size} / unit`} />
@@ -111,7 +119,7 @@ function ProductDetail() {
           </div>
 
           <div style={{ display:'flex', flexDirection:'column', gap:8, fontSize:13.5, color:'var(--text-muted)' }}>
-            <span style={{ display:'inline-flex', alignItems:'center', gap:8 }}><Lu name="truck" size={15} />Delivers Thursday, Oct 1 · order by Tue 3 pm</span>
+            <span style={{ display:'inline-flex', alignItems:'center', gap:8 }}><Lu name="truck" size={15} />{pdNextDelivery()}</span>
           </div>
         </div>
       </div>

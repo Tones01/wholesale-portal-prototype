@@ -226,7 +226,7 @@ function FavRow({ p, open, onToggle, qtys, setQty, onUnfav }) {
         <span style={{ fontSize:12.5, color:low ? 'var(--ochre-600)' : 'var(--text-muted)', fontWeight:low ? 600 : 400 }}>{p.producer} · {p.variants.map(v => v.size).join(', ')} · {low ? 'Low stock' : `${stock} cs in stock`}</span>
       </div>
       <span style={{ textAlign:'right', fontVariantNumeric:'tabular-nums' }}>
-        {sub.cases > 0 ? <span style={{ fontSize:13.5, fontWeight:600, color:'var(--forest)' }}>{sub.cases} cs · {flMoney(sub.total)}</span> : <span style={{ fontSize:14, color:'var(--forest)', fontWeight:600 }}>{flMoney(from)}<span style={{ fontSize:12, fontWeight:400, color:'var(--text-caption)' }}> /ea</span></span>}
+        <span style={{ display:'inline-flex', alignItems:'center', gap:10 }}><InCartPill id={p.id} style={{ height:22, fontSize:11.5 }} /><span style={{ fontSize:14, color:'var(--forest)', fontWeight:600 }}>{flMoney(from)}<span style={{ fontSize:12, fontWeight:400, color:'var(--text-caption)' }}> /ea</span></span></span>
       </span>
       <span style={{ display:'flex', alignItems:'center', gap:6 }}>
         <span style={{ display:'inline-flex', alignItems:'center', gap:6, height:32, padding:'0 12px', borderRadius:'var(--radius-md)', border:`1.5px solid ${open ? 'var(--forest)' : 'var(--ivory-300)'}`, background:open ? 'var(--forest)' : 'var(--white)', color:open ? 'var(--ivory)' : 'var(--forest)', fontSize:13, fontWeight:500 }}>{open ? 'Done' : 'Order'}<Lu name="chevDown" size={13} style={{ transform:open ? 'rotate(180deg)' : 'none' }} /></span>
@@ -257,7 +257,6 @@ function Planner({ store, favs, setFavs, qtys, setQty, sum, onView, notify, setN
       <section>
         <SecHead title="Favourites" count={favP.length} action={<a href="Flower Category.html" style={{ ...acLinkBtn }}>Browse flower<Lu name="arrowR" size={14} /></a>} />
         {favP.map(p => <FavRow key={p.id} p={p} open={!!open[p.id]} onToggle={() => setOpen(o => ({ ...o, [p.id]:!o[p.id] }))} qtys={qtys} setQty={setQty} onUnfav={() => setFavs(f => f.filter(x => x !== p.id))} />)}
-        <PmCartLine sum={sum} onView={onView} style={{ marginTop:16 }} />
       </section>
     </div>
     <div style={{ display:'flex', flexDirection:'column', gap:44, minWidth:0 }}>

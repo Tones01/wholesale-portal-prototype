@@ -81,7 +81,6 @@ function FlowerRow({ p, variants, qtys, setQty, last, open, onToggle }) {
         <div style={{ fontSize:12, color:'var(--text-caption)' }}>{vs.length > 1 ? 'from' : vs[0].cs + '/cs'}</div>
       </div>
       <div style={{ display:'flex', alignItems:'center', justifyContent:'flex-end', gap:12, minWidth:0 }}>
-        {sub.cases > 0 && <span style={{ fontSize:13.5, fontWeight:600, color:'var(--forest)', fontVariantNumeric:'tabular-nums', whiteSpace:'nowrap' }}>{sub.cases} cs · {flMoney(sub.total)}</span>}
         <span style={{ display:'inline-flex', alignItems:'center', gap:6, height:34, padding:'0 12px', borderRadius:'var(--radius-md)', border:`1.5px solid ${open ? 'var(--forest)' : 'var(--ivory-300)'}`, background:open ? 'var(--forest)' : 'var(--white)', color:open ? 'var(--ivory)' : 'var(--forest)', fontSize:13.5, fontWeight:500, whiteSpace:'nowrap', transition:'background 140ms, border-color 140ms' }}>{open ? 'Done' : sub.cases ? 'Edit' : 'Order'}<Lu name="chevDown" size={14} style={{ transform:open ? 'rotate(180deg)' : 'none', transition:'transform 180ms' }} /></span>
       </div>
     </div>
@@ -200,8 +199,7 @@ function FlowerPage() {
             <div style={{ background:'var(--white)', border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-lg)' }}>
               <div style={{ position:'sticky', top:77, zIndex:20, background:'var(--white)', borderRadius:'var(--radius-lg) var(--radius-lg) 0 0', boxShadow:'0 1px 0 var(--ivory-300)' }}>
               <div style={{ display:'flex', alignItems:'center', gap:14, flexWrap:'wrap', padding:'10px 16px 10px 20px', borderRadius:'var(--radius-lg) var(--radius-lg) 0 0', background:'var(--ivory-200)' }}>
-                <span className="of-eyebrow" style={{ fontSize:10.5, whiteSpace:'nowrap' }}>Your cart</span>
-                <PmCartLine sum={sum} label="from Flower" onView={() => setCartOpen(true)} style={{ flex:1 }} />
+                <span style={{ fontSize:13.5, color:'var(--text-muted)' }}>Open a product to order by size and store. Cases go straight to your cart.</span>
               </div>
               </div>
               {list.length === 0 && <div style={{ padding:'64px 20px', textAlign:'center', color:'var(--text-muted)', fontSize:14.5 }}>{query ? <React.Fragment>No flower matches “{query}”. Only the Flower category is stocked in this demo.</React.Fragment> : 'No flower matches these filters.'}</div>}

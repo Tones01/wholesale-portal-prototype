@@ -1,8 +1,12 @@
-// Account hub — sample data (CAD). Today = Nov 24, 2026. Net 30 terms, per-store accounts.
-const AC_TODAY = new Date(2026, 10, 24);
-const acD = s => new Date(s + 'T00:00:00');
+// Account hub — sample data (CAD). Written for Nov 24, 2026, then moved forward in whole weeks
+// so the demo always looks current and weekdays (Tuesday cut-off, Thursday delivery) stay true.
 const acAdd = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const AC_BASE = new Date(2026, 10, 24);
+const AC_SHIFT = Math.max(0, Math.floor((new Date().setHours(0, 0, 0, 0) - AC_BASE) / (7 * 86400000))) * 7;
+const AC_TODAY = acAdd(AC_BASE, AC_SHIFT);
+const acD = s => acAdd(new Date(s + 'T00:00:00'), AC_SHIFT);
 const acFmt = d => d.toLocaleDateString('en-CA', { month:'short', day:'numeric' });
+const acWk = d => d.toLocaleDateString('en-CA', { weekday:'long', month:'short', day:'numeric' });
 const acFmtY = d => d.toLocaleDateString('en-CA', { month:'short', day:'numeric', year:'numeric' });
 const acDay = d => d.toLocaleDateString('en-CA', { weekday:'short', month:'short', day:'numeric' });
 const acDays = d => Math.round((d - AC_TODAY) / 86400000);
@@ -31,13 +35,13 @@ const AC_NOTICES = [
   { id:'n1', type:'Recall', date:'2026-11-21', unread:true, stores:['s1'], title:'Voluntary recall: Prairie Haze 3.5 g, lot PH-0826',
     body:'Pull lot PH-0826 from sale and hold it in back stock. Your rep will collect it with your next delivery, and a credit is applied to your account on pickup.' },
   { id:'n2', type:'Account', date:'2026-11-14', unread:true, stores:['s2'], title:'INV-26-1233 is past due',
-    body:'A balance of $2,215.40 was due Nov 13. Pay by EFT or cheque referencing the invoice number, or talk to your rep about a payment plan.' },
-  { id:'n3', type:'Schedule', date:'2026-11-18', unread:true, stores:null, title:'Holiday delivery schedule',
-    body:'No deliveries Dec 25–26 or Jan 1. Orders for the week of Dec 22 must be placed by Thursday, Dec 18 at 3 pm.' },
-  { id:'n4', type:'Regulatory', date:'2026-11-05', unread:false, stores:null, title:'Excise duty adjustment on Jan 1',
-    body:'Updated provincial excise amounts take effect Jan 1. Case prices in the portal update automatically, and invoices itemize the change.' },
+    body:'A balance of $2,215.40 was due ' + acFmt(acAdd(acD('2026-10-14'), AC_TERMS)) + '. Pay by EFT or cheque referencing the invoice number, or talk to your rep about a payment plan.' },
+  { id:'n3', type:'Schedule', date:'2026-11-18', unread:true, stores:null, title:'Stat holiday delivery change',
+    body:'No deliveries on ' + acWk(acD('2026-12-10')) + '. Orders for that week must be placed by ' + acWk(acD('2026-12-07')) + ' at 3 pm, and deliver ' + acWk(acD('2026-12-11')) + '.' },
+  { id:'n4', type:'Regulatory', date:'2026-11-05', unread:false, stores:null, title:'Excise duty adjustment on ' + acFmt(acD('2027-01-01')),
+    body:'Updated provincial excise amounts take effect ' + acFmt(acD('2027-01-01')) + '. Case prices in the portal update automatically, and invoices itemize the change.' },
   { id:'n5', type:'Schedule', date:'2026-10-28', unread:false, stores:null, title:'Order cut-off moves to Tuesday, 3 pm',
-    body:'Starting Nov 2, orders placed by Tuesday at 3 pm deliver that Thursday.' },
+    body:'Starting ' + acFmt(acD('2026-11-02')) + ', orders placed by Tuesday at 3 pm deliver that Thursday.' },
 ].map(n => ({ ...n, date:acD(n.date) }));
 const AC_NOTICE_TONE = { Recall:'ochre', Account:'dusty', Schedule:'forest', Regulatory:'sage' };
 
