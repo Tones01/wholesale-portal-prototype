@@ -28,10 +28,12 @@ An interactive prototype of a B2B wholesale ordering portal for a Western Canadi
 - **Start here page** (`/start`) explains the problem, how the pieces fit together and the key decisions. It offers two doors: a 5-step buyer tour (a retailer ordering for several stores) and a 5-step team tour (the distributor's back office), plus a full 8-step tour through both. A bar at the bottom of each screen says what to try and where to go next.
 - **Reset demo data** in the Prototype screens menu puts everything back to the sample state.
 - **No dead ends:** menu links, quick filters, producers and rails open the Flower page pre-filtered (for example `/flower?tag=Craft` or `/flower?sale=1`). Anything outside the demo's scope shows a short note instead of doing nothing.
+- **Search works:** the header search (or ⌘K) opens the Flower page filtered by what you typed.
 - **No outside dependencies:** React and the fonts are self-hosted, so the demo runs even if a CDN is down.
 
 ## Design decisions
 
+- **One way to order, everywhere.** Every quantity box on Home, Flower, the product page and Favourites writes straight to one shared cart, so a number on screen is always the number in the cart. The cart is the review step, grouped by store, and nothing is final until Submit.
 - **Desktop first, phone friendly.** Wholesale buyers place large, multi-store orders at a desk, so the layout is designed for dense, scannable ordering on a laptop. On a phone, product rows swipe, the header stacks, and the size-by-store grid stacks so all three stores stay visible.
 - **Multi-store first.** Pricing, ordering, invoices and notices all work per store or rolled up, because that's how chain retailers actually buy.
 - **Merchandising without dev tickets.** The team sets collections, tags and sale prices themselves, and the home page updates on its own. Everything a buyer sees is driven by that data, not hard-coded.

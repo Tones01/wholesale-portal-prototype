@@ -58,7 +58,7 @@ function FilterSidebar({ f, toggle, setF, counts, onHide }) {
 }
 
 /* ------------------------------ row ------------------------------ */
-function FlowerRow({ p, variants, editing, onPrice, qtys, setQty, inCart, last, open, onToggle }) {
+function FlowerRow({ p, variants, qtys, setQty, last, open, onToggle }) {
   const [hover, setHover] = useState(false);
   const any = p.variants.some(hasYour);
   const vs = variants || p.variants;
@@ -89,7 +89,7 @@ function FlowerRow({ p, variants, editing, onPrice, qtys, setQty, inCart, last, 
       <div style={{ overflow:'hidden' }}>
         <div className="fl-pm fl-pmx" style={{ padding:'10px 14px 6px', background:'var(--white)', border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-md)' }}>
           <div style={{ paddingBottom:8, borderBottom:'1px solid var(--ivory-200)' }}><PmHead /></div>
-          {open && <PurchaseMatrix p={p} variants={variants} qtys={qtys} setQty={setQty} inCart={inCart} editing={editing} onPrice={onPrice} footer />}
+          {open && <PurchaseMatrix p={p} variants={variants} qtys={qtys} setQty={setQty} footer />}
         </div>
       </div>
     </div>
@@ -104,7 +104,6 @@ function FlowerPage() {
   const [f, setF] = useState(() => ({ types:qp.getAll('type'), sizes:qp.getAll('size'), producers:qp.getAll('producer'), tags:qp.getAll('tag'), yourOnly:qp.get('your') === '1', saleOnly:qp.get('sale') === '1' }));
   const [query, setQuery] = useState(qp.get('q') || '');
   const [sort, setSort] = useState(qp.get('sort') || 'featured');
-  const [editing, setEditing] = useState(false);
   const [showFilters, setShowFilters] = useState(() => window.innerWidth >= 760);
   const [shopOpen, setShopOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
@@ -113,15 +112,11 @@ function FlowerPage() {
   const cartTotal = lines.reduce((s, l) => s + l.p.casePrice * l.qty, 0);
 
   const toggle = (k, v) => setF(s => ({ ...s, [k]: s[k].includes(v) ? s[k].filter(x => x !== v) : [...s[k], v] }));
-  const onPrice = (id, vi, field, val) => setProducts(ps => ps.map(p => p.id !== id ? p : { ...p, variants: p.variants.map((v, i) => i !== vi ? v : { ...v, [field]: val }) }));
-  const [qtys, setQtys] = useState({});
+  const [qtys, setQty] = usePmCart();
   const [opened, setOpened] = useState({});
   const anyOpen = list => list.some(p => opened[p.id]);
   const toggleRow = id => setOpened(c => ({ ...c, [id]:!c[id] }));
-  const setQty = (p, v, st, n) => setQtys(q => pmSet(q, p, v, st, n));
   const sum = pmSummary(qtys, products);
-  const addAll = () => { if (!sum.cases) return; setLines(ls => pmMerge(ls, sum.items)); setQtys({}); setCartOpen(true); };
-  const inCart = key => { const l = lines.find(x => x.p.key === key); return l ? l.qty : 0; };
 
   const matches = (p, skip) => {
     const q = query.trim().toLowerCase();
@@ -196,29 +191,21 @@ function FlowerPage() {
                 <option value="featured">Sort: Featured</option><option value="price">Price: low to high</option><option value="thc">THC: high to low</option><option value="new">Newest first</option><option value="az">Name: A–Z</option>
               </Select>
               <button onClick={() => { const o = anyOpen(list); setOpened(o ? {} : Object.fromEntries(list.map(p => [p.id, true]))); }} style={{ display:'inline-flex', alignItems:'center', gap:6, height:40, padding:'0 12px', border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-md)', background:'var(--white)', color:'var(--forest)', fontFamily:'var(--font-sans)', fontSize:14, fontWeight:500, cursor:'pointer', whiteSpace:'nowrap' }}><Lu name="chevDown" size={15} style={{ transform:anyOpen(list) ? 'rotate(180deg)' : 'none' }} />{anyOpen(list) ? 'Collapse all' : 'Expand all'}</button>
-              <Button variant={editing ? 'primary' : 'secondary'} size="sm" style={{ height:40 }} iconLeft={editing ? <Lu name="check" size={15} /> : <FIc name="pencil" size={15} />} onClick={() => setEditing(e => !e)}>{editing ? 'Done' : 'Edit pricing'}</Button>
             </div>
             {(chips.length > 0 || f.yourOnly || f.saleOnly) && <div style={{ display:'flex', gap:8, flexWrap:'wrap', marginBottom:14 }}>
               {chips.map(([k, v]) => <button key={k + v} onClick={() => toggle(k, v)} style={chip}>{v}<Lu name="x" size={13} /></button>)}
               {f.yourOnly && <button onClick={() => setF({ ...f, yourOnly:false })} style={{ ...chip, borderColor:'var(--ochre)', background:'var(--ochre-100)' }}>Your price<Lu name="x" size={13} /></button>}
               {f.saleOnly && <button onClick={() => setF({ ...f, saleOnly:false })} style={{ ...chip, borderColor:'var(--ochre)', background:'var(--ochre-100)' }}>On sale<Lu name="x" size={13} /></button>}
             </div>}
-            {editing && <div style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 16px', marginBottom:14, borderRadius:'var(--radius-md)', background:'var(--ochre-100)', border:'1px solid var(--ochre)', fontSize:13.5, color:'var(--forest)' }}>
-              <FIc name="pencil" size={16} />
-              <span>Editing prices for <strong style={{ fontWeight:600 }}>Prairie Rose Cannabis</strong>. Set a Your price below Reg. to show a discount — leave it blank for reg. price. Per unit, for the selected format.</span>
-            </div>}
             <div style={{ background:'var(--white)', border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-lg)' }}>
               <div style={{ position:'sticky', top:77, zIndex:20, background:'var(--white)', borderRadius:'var(--radius-lg) var(--radius-lg) 0 0', boxShadow:'0 1px 0 var(--ivory-300)' }}>
               <div style={{ display:'flex', alignItems:'center', gap:14, flexWrap:'wrap', padding:'10px 16px 10px 20px', borderRadius:'var(--radius-lg) var(--radius-lg) 0 0', background:'var(--ivory-200)' }}>
-                <span className="of-eyebrow" style={{ fontSize:10.5, whiteSpace:'nowrap' }}>Order builder</span>
-                <span style={{ fontSize:14, color:sum.cases ? 'var(--forest)' : 'var(--text-caption)', fontVariantNumeric:'tabular-nums' }}>{sum.cases ? <React.Fragment><strong style={{ fontWeight:600 }}>{flMoney(sum.total)}</strong> · {sum.cases} {sum.cases === 1 ? 'case' : 'cases'} · {sum.skus} {sum.skus === 1 ? 'line' : 'lines'} · {sum.stores} {sum.stores === 1 ? 'store' : 'stores'}</React.Fragment> : 'Enter cases per store below'}</span>
-                <span style={{ flex:1 }}></span>
-                {sum.cases > 0 && <button onClick={() => setQtys({})} style={{ border:'none', background:'none', padding:0, fontFamily:'var(--font-sans)', fontSize:13.5, color:'var(--text-muted)', textDecoration:'underline', textUnderlineOffset:3, cursor:'pointer' }}>Clear</button>}
-                <Button variant="primary" size="sm" disabled={!sum.cases} onClick={addAll} iconLeft={<Lu name="bag" size={15} />} style={{ height:36 }}>{sum.cases ? `Add ${sum.cases} to order` : 'Add to order'}</Button>
+                <span className="of-eyebrow" style={{ fontSize:10.5, whiteSpace:'nowrap' }}>Your cart</span>
+                <PmCartLine sum={sum} label="from Flower" onView={() => setCartOpen(true)} style={{ flex:1 }} />
               </div>
               </div>
-              {list.length === 0 && <div style={{ padding:'64px 20px', textAlign:'center', color:'var(--text-muted)', fontSize:14.5 }}>No flower matches these filters.</div>}
-              {list.map((p, i) => <FlowerRow key={p.id} p={p} variants={f.sizes.length ? p.variants.filter(v => f.sizes.includes(v.size)) : null} editing={editing} onPrice={onPrice} qtys={qtys} setQty={setQty} inCart={inCart} last={i === list.length - 1} open={!!opened[p.id]} onToggle={() => toggleRow(p.id)} />)}
+              {list.length === 0 && <div style={{ padding:'64px 20px', textAlign:'center', color:'var(--text-muted)', fontSize:14.5 }}>{query ? <React.Fragment>No flower matches “{query}”. Only the Flower category is stocked in this demo.</React.Fragment> : 'No flower matches these filters.'}</div>}
+              {list.map((p, i) => <FlowerRow key={p.id} p={p} variants={f.sizes.length ? p.variants.filter(v => f.sizes.includes(v.size)) : null} qtys={qtys} setQty={setQty} last={i === list.length - 1} open={!!opened[p.id]} onToggle={() => toggleRow(p.id)} />)}
             </div>
           </section>
         </div>

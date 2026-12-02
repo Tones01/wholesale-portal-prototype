@@ -215,7 +215,7 @@ function DeliveryRow({ d, compact }) {
     </div>
   </div>;
 }
-function FavRow({ p, open, onToggle, qtys, setQty, inCart, onUnfav }) {
+function FavRow({ p, open, onToggle, qtys, setQty, onUnfav }) {
   const from = Math.min(...p.variants.map(pmEff)), stock = p.variants.reduce((s, v) => s + v.stock, 0), low = p.variants.some(v => v.stock <= 8);
   const sub = pmSummary(qtys, [p]);
   return <div style={{ borderBottom:'1px solid var(--ivory-200)' }}>
@@ -236,12 +236,12 @@ function FavRow({ p, open, onToggle, qtys, setQty, inCart, onUnfav }) {
     {open && <div style={{ margin:'0 0 14px 58px', padding:'10px 14px 6px', border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-md)', overflowX:'auto' }}>
       <div style={{ minWidth:480 }}>
         <div style={{ paddingBottom:8, borderBottom:'1px solid var(--ivory-200)' }}><PmHead /></div>
-        <PurchaseMatrix p={p} qtys={qtys} setQty={setQty} inCart={inCart} footer />
+        <PurchaseMatrix p={p} qtys={qtys} setQty={setQty} footer />
       </div>
     </div>}
   </div>;
 }
-function Planner({ store, favs, setFavs, qtys, setQty, inCart, sum, onAdd, onClear, notify, setNotify }) {
+function Planner({ store, favs, setFavs, qtys, setQty, sum, onView, notify, setNotify }) {
   const [open, setOpen] = useState({});
   const dels = AC_DELIVERIES.filter(d => !store || d.store === store);
   const favP = favs.map(id => FLOWER_SEED.find(p => p.id === id)).filter(Boolean);
@@ -256,8 +256,8 @@ function Planner({ store, favs, setFavs, qtys, setQty, inCart, sum, onAdd, onCle
       </section>
       <section>
         <SecHead title="Favourites" count={favP.length} action={<a href="Flower Category.html" style={{ ...acLinkBtn }}>Browse flower<Lu name="arrowR" size={14} /></a>} />
-        {favP.map(p => <FavRow key={p.id} p={p} open={!!open[p.id]} onToggle={() => setOpen(o => ({ ...o, [p.id]:!o[p.id] }))} qtys={qtys} setQty={setQty} inCart={inCart} onUnfav={() => setFavs(f => f.filter(x => x !== p.id))} />)}
-        <div style={{ marginTop:16 }}><PmOrderBar sum={sum} onClear={onClear} onAdd={onAdd} /></div>
+        {favP.map(p => <FavRow key={p.id} p={p} open={!!open[p.id]} onToggle={() => setOpen(o => ({ ...o, [p.id]:!o[p.id] }))} qtys={qtys} setQty={setQty} onUnfav={() => setFavs(f => f.filter(x => x !== p.id))} />)}
+        <PmCartLine sum={sum} onView={onView} style={{ marginTop:16 }} />
       </section>
     </div>
     <div style={{ display:'flex', flexDirection:'column', gap:44, minWidth:0 }}>
@@ -298,15 +298,12 @@ function AccountPage() {
   const [notices, setNotices] = useState(AC_NOTICES);
   const [favs, setFavs] = useState(AC_FAVS);
   const [notify, setNotify] = useState({});
-  const [qtys, setQtys] = useState({});
+  const [qtys, setQty] = usePmCart();
   const [shopOpen, setShopOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [lines, setLines] = useSharedLines();
   const cartCount = lines.reduce((s, l) => s + l.qty, 0), cartTotal = lines.reduce((s, l) => s + l.p.casePrice * l.qty, 0);
-  const setQty = (p, v, st, n) => setQtys(q => pmSet(q, p, v, st, n));
   const sum = pmSummary(qtys, FLOWER_SEED);
-  const inCart = key => (lines.find(l => l.p.key === key) || {}).qty || 0;
-  const addAll = () => { if (!sum.cases) return; setLines(ls => pmMerge(ls, sum.items)); setQtys({}); setCartOpen(true); };
   const go = (t, st) => { if (st) setInvStatus(st); setTab(t); window.scrollTo({ top:0, behavior:'smooth' }); };
   const unread = notices.filter(n => n.unread).length;
   const overdue = AC_INVOICES.some(i => i.status === 'Overdue');
@@ -341,7 +338,7 @@ function AccountPage() {
       </div>
       {tab === 'overview' && <Overview store={store} go={go} notices={notices} setNotices={setNotices} />}
       {tab === 'invoices' && <Invoices store={store} status={invStatus} setStatus={setInvStatus} />}
-      {tab === 'planner' && <Planner store={store} favs={favs} setFavs={setFavs} qtys={qtys} setQty={setQty} inCart={inCart} sum={sum} onAdd={addAll} onClear={() => setQtys({})} notify={notify} setNotify={setNotify} />}
+      {tab === 'planner' && <Planner store={store} favs={favs} setFavs={setFavs} qtys={qtys} setQty={setQty} sum={sum} onView={() => setCartOpen(true)} notify={notify} setNotify={setNotify} />}
       {tab === 'notices' && <Notices store={store} notices={notices} setNotices={setNotices} />}
     </main>
     <Footer />

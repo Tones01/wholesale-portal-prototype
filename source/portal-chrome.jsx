@@ -194,7 +194,7 @@ function Header({ shopOpen, setShopOpen, cartCount, cartTotal, onCart }) {
         React.createElement(Lu, { name: 'chevDown', size: 15, style: { transform: shopOpen ? 'rotate(180deg)' : 'none', transition: 'transform 180ms' } })),
       React.createElement('div', { className: 'of-hdr-search', style: { flex: 1, display: 'flex', alignItems: 'center', gap: 10, height: 44, padding: '0 16px', border: '1px solid var(--ivory-300)', borderRadius: 'var(--radius-md)', background: 'var(--white)' } },
         React.createElement(Lu, { name: 'search', size: 18, style: { color: 'var(--text-muted)' } }),
-        React.createElement('input', { placeholder: 'Search producers, products, SKUs…', style: { flex: 1, border: 'none', outline: 'none', background: 'transparent', fontFamily: 'var(--font-sans)', fontSize: 15, color: 'var(--forest)' } }),
+        React.createElement('input', { type: 'search', 'aria-label': 'Search products', placeholder: 'Search producers, products, SKUs…', defaultValue: new URLSearchParams(location.search).get('q') || '', onKeyDown: e => { if (e.key === 'Enter') { const v = e.target.value.trim(); location.href = ofFlower(v ? { q: v } : {}); } }, style: { flex: 1, border: 'none', outline: 'none', background: 'transparent', fontFamily: 'var(--font-sans)', fontSize: 15, color: 'var(--forest)' } }),
         React.createElement('kbd', { style: { fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--text-caption)', border: '1px solid var(--ivory-300)', borderRadius: 5, padding: '2px 7px' } }, '⌘K'),
       ),
       React.createElement('a', { href: 'Wholesale Landing v2.html#reorder', className: 'of-hdr-icon', 'aria-label': 'Reorder', style: { display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500, color: 'var(--forest)' } },
@@ -460,3 +460,7 @@ function ContactWidget() {
   const el = document.createElement('div'); el.id = 'of-contact-root'; document.body.appendChild(el);
   ReactDOM.createRoot(el).render(React.createElement(ContactWidget));
 })();
+// ⌘K / Ctrl+K jumps to product search, as the hint in the search box says.
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { const el = document.querySelector('.of-hdr-search input'); if (el) { e.preventDefault(); el.focus(); el.select(); } }
+});

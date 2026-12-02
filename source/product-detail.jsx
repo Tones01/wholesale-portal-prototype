@@ -36,7 +36,7 @@ function ProductDetail() {
   const p = FLOWER_SEED.find(x => x.id === id) || FLOWER_SEED[0];
   const info = pdInfo(p);
   const [vi, setVi] = useState(0);
-  const [qtys, setQtys] = useState({});
+  const [qtys, setQty] = usePmCart();
   const [img, setImg] = useState(0);
   const [shopOpen, setShopOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
@@ -46,10 +46,7 @@ function ProductDetail() {
   const low = v.stock <= 8;
   const cartCount = lines.reduce((s, l) => s + l.qty, 0);
   const cartTotal = lines.reduce((s, l) => s + l.p.casePrice * l.qty, 0);
-  const setQty = (pp, x, st, n) => setQtys(q => pmSet(q, pp, x, st, n));
   const sum = pmSummary(qtys, [p]);
-  const inCart = key => (lines.find(l => l.p.key === key) || {}).qty || 0;
-  const add = () => { if (!sum.cases) return; setLines(ls => pmMerge(ls, sum.items)); setQtys({}); setCartOpen(true); };
   const related = FLOWER_SEED.filter(x => x.id !== p.id).sort((a, b) => (b.producer === p.producer) - (a.producer === p.producer) || (b.type === p.type) - (a.type === p.type)).slice(0, 4);
   const specs = [
     ['Licensed producer', p.producer], ['SKU', p.sku], ['UPC', upc], ['Net weight', `${v.size} per unit`], ['Units per case', v.cs], ['Case net weight', `${(g * v.cs).toLocaleString('en-CA')} g`],
@@ -101,11 +98,11 @@ function ProductDetail() {
             <div style={{ border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-md)', background:'var(--white)', overflowX:'auto' }}>
               <div className="pm-min" style={{ minWidth:520 }}>
                 <div style={{ padding:'10px 16px', background:'var(--ivory)', borderBottom:'1px solid var(--ivory-300)' }}><PmHead /></div>
-                <div style={{ padding:'4px 16px 10px' }}><PurchaseMatrix p={p} qtys={qtys} setQty={setQty} inCart={inCart} footer active={vi} onRow={setVi} /></div>
+                <div style={{ padding:'4px 16px 10px' }}><PurchaseMatrix p={p} qtys={qtys} setQty={setQty} footer active={vi} onRow={setVi} /></div>
               </div>
             </div>
           </div>
-          <PmOrderBar sum={sum} onClear={() => setQtys({})} onAdd={add} />
+          <PmCartLine sum={sum} label="for this product" onView={() => setCartOpen(true)} style={{ padding:'14px 16px', borderRadius:'var(--radius-md)', background:sum.cases ? '#E3F1E7' : 'var(--ivory)', border:'1px solid ' + (sum.cases ? '#BFDCC8' : 'var(--ivory-300)') }} />
 
           <div style={{ display:'grid', gridTemplateColumns:'repeat(3, minmax(0,1fr))', gap:16, padding:'16px 0', borderTop:'1px solid var(--ivory-300)', borderBottom:'1px solid var(--ivory-300)' }}>
             <Fact label="Net weight" value={`${v.size} / unit`} />

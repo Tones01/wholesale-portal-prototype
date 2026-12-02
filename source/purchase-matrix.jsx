@@ -92,16 +92,11 @@ function PurchaseMatrix({ p, variants, qtys, setQty, inCart, editing, onPrice, f
           <span style={{ fontSize:14.5, fontWeight:600, color:'var(--forest)' }}>{v.size}</span>
           <span style={{ ...pmCap, color:lo ? 'var(--ochre-600)' : pmCap.color, fontWeight:lo ? 600 : 400 }}>{v.cs}/cs · {v.stock - rc} avail.</span>
         </div>
-        {editing
-          ? <div style={{ display:'flex', flexDirection:'column', gap:4 }} onClick={e => e.stopPropagation()}>
-              <PmPrice label="Reg" value={String(v.reg)} onChange={val => onPrice(p.id, vi, 'reg', val)} />
-              <PmPrice label="Your" value={String(v.your)} onChange={val => onPrice(p.id, vi, 'your', val)} accent />
-            </div>
-          : <div style={{ display:'flex', flexDirection:'column', gap:2, minWidth:0 }}>
+        <div style={{ display:'flex', flexDirection:'column', gap:2, minWidth:0 }}>
               <span style={{ fontSize:14.5, fontWeight:600, color:'var(--forest)', fontVariantNumeric:'tabular-nums' }}>{flMoney(u)}<span style={{ fontSize:11.5, fontWeight:400, color:'var(--text-caption)' }}> /ea</span></span>
               <span style={pmCap}>{pmHasYour(v) ? <React.Fragment><s>{flMoney(v.reg)}</s> <span style={{ color:'var(--ochre-600)', fontWeight:600 }}>−{Math.round((1 - v.your / v.reg) * 100)}%</span></React.Fragment> : `${flMoney(u * v.cs)} /cs`}</span>
-            </div>}
-        {vis.map((st, si) => { const n = q(v, st), c = inCart ? inCart(pmKey(p, v, st)) : 0;
+            </div>
+        {vis.map((st, si) => { const n = q(v, st);
           return <div key={st.id} style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:2 }}>
             <div className={'pm-step' + (n ? ' on' : '')} onClick={e => e.stopPropagation()}>
               <button type="button" tabIndex={-1} data-dec="" aria-label="One case less" disabled={!n} onClick={() => { setQty(p, v, st, n - 1); onRow && onRow(vi); }}><Lu name="minus" size={12} stroke={2.2} /></button>
@@ -109,7 +104,6 @@ function PurchaseMatrix({ p, variants, qtys, setQty, inCart, editing, onPrice, f
                 onFocus={e => { e.target.select(); onRow && onRow(vi); }} onKeyDown={pmNav} onChange={e => setQty(p, v, st, parseInt(e.target.value.replace(/\D/g, ''), 10) || 0)} />
               <button type="button" tabIndex={-1} data-inc="" aria-label="One case more" disabled={rc >= v.stock} onClick={() => { setQty(p, v, st, n + 1); onRow && onRow(vi); }}><Lu name="plus" size={12} stroke={2.2} /></button>
             </div>
-            {c > 0 && <span style={{ fontSize:10.5, color:'var(--forest)', fontWeight:500, whiteSpace:'nowrap' }}>{c} in cart</span>}
           </div>; })}
         <div style={{ display:'flex', flexDirection:'column', alignItems:'flex-end', gap:2 }}>
           <span style={{ fontSize:14.5, fontWeight:rc ? 600 : 400, color:rc ? 'var(--forest)' : 'var(--text-caption)', fontVariantNumeric:'tabular-nums' }}>{rc ? flMoney(u * v.cs * rc) : '—'}</span>
@@ -125,19 +119,28 @@ function PurchaseMatrix({ p, variants, qtys, setQty, inCart, editing, onPrice, f
   </div>;
 }
 
-function PmOrderBar({ sum, onClear, onAdd, sticky }) {
-  const B = window.OpenFieldsDesignSystem_f61653;
-  return <div style={{ position:sticky ? 'sticky' : 'static', bottom:sticky ? 16 : 'auto', zIndex:5, display:'flex', alignItems:'center', gap:16, flexWrap:'wrap', padding:sticky ? '14px 16px 14px 22px' : 0, marginTop:sticky ? 16 : 0, borderRadius:'var(--radius-lg)', background:sticky ? 'var(--forest)' : 'transparent', color:sticky ? 'var(--ivory)' : 'var(--forest)', boxShadow:sticky ? 'var(--shadow-md)' : 'none', transition:'background 220ms' }}>
-    <div style={{ display:'flex', flexDirection:'column', gap:2, fontVariantNumeric:'tabular-nums' }}>
-      {sticky && <span className="of-eyebrow" style={{ fontSize:10.5, color:'inherit', opacity:0.7 }}>Order builder</span>}
-      <span style={{ fontSize:sticky ? 22 : 28, fontWeight:300, letterSpacing:'-0.02em' }}>{flMoney(sum.total)}</span>
-      <span style={{ fontSize:13, opacity:sticky ? 0.78 : 1, color:sticky ? 'inherit' : 'var(--text-muted)' }}>{sum.cases} {sum.cases === 1 ? 'case' : 'cases'} · {sum.skus} {sum.skus === 1 ? 'line' : 'lines'} · {sum.stores} {sum.stores === 1 ? 'store' : 'stores'}</span>
-    </div>
-    <span style={{ flex:1 }}></span>
-    {sum.cases > 0 && <button onClick={onClear} style={{ border:'none', background:'none', padding:0, fontFamily:'var(--font-sans)', fontSize:13.5, color:'inherit', textDecoration:'underline', textUnderlineOffset:3, cursor:'pointer', opacity:0.85 }}>Clear</button>}
-    <B.Button variant={sticky ? 'accent' : 'primary'} size={sticky ? 'md' : 'lg'} disabled={!sum.cases} onClick={onAdd} iconLeft={<Lu name="bag" size={18} />} style={{ minWidth:sticky ? 0 : 220, flex:sticky ? 'none' : 1 }}>
-      {sum.cases ? `Add ${sum.cases} ${sum.cases === 1 ? 'case' : 'cases'} to order` : 'Enter cases per store'}
-    </B.Button>
+// Every grid writes straight to the shared cart: one number per box, and it's the number in the cart.
+// Nothing is final until the buyer submits from the cart, so there's no separate "add" step to forget.
+function usePmCart() {
+  const [lines] = useSharedLines();
+  const qtys = React.useMemo(() => { const o = {}; lines.forEach(l => { o[l.p.key] = l.qty; }); return o; }, [lines]);
+  const setQty = (p, v, st, n) => {
+    const next = pmSet(qtys, p, v, st, n), val = next[pmKey(p, v, st)] || 0;
+    ofCartSetQty(pmLine(p, v, val, st), val);
+    return val;
+  };
+  return [qtys, setQty];
+}
+// Slim line under a grid: what's in the cart from these products, and a way to review it.
+function PmCartLine({ sum, onView, label, style }) {
+  const has = sum.cases > 0;
+  return <div role="status" aria-live="polite" style={{ display:'flex', alignItems:'center', gap:12, flexWrap:'wrap', fontSize:14, color:has ? 'var(--forest)' : 'var(--text-muted)', fontVariantNumeric:'tabular-nums', ...style }}>
+    <span style={{ display:'inline-flex', alignItems:'center', gap:7 }}>
+      {has && <span style={{ width:20, height:20, borderRadius:'50%', background:'var(--status-positive, #1F6B3A)', color:'#fff', display:'inline-flex', alignItems:'center', justifyContent:'center' }}><Lu name="check" size={12} stroke={3} /></span>}
+      {has ? <span><strong style={{ fontWeight:600 }}>{sum.cases} {sum.cases === 1 ? 'case' : 'cases'} · {flMoney(sum.total)}</strong> in your cart{label ? ' ' + label : ''}{sum.stores > 1 ? ' across ' + sum.stores + ' stores' : ''}</span>
+        : <span>Type cases in any box. They go straight into your cart.</span>}
+    </span>
+    {has && onView && <button type="button" onClick={onView} style={{ border:'none', background:'none', padding:0, font:'inherit', fontSize:14, fontWeight:600, color:'var(--forest)', textDecoration:'underline', textUnderlineOffset:3, cursor:'pointer' }}>Review cart</button>}
   </div>;
 }
-Object.assign(window, { PM_STORES, PM_COLS, pmColsFor, usePmStores, pmEff, pmHasYour, pmKey, pmLine, pmSet, pmSummary, pmMerge, PmHead, PurchaseMatrix, PmOrderBar });
+Object.assign(window, { PM_STORES, PM_COLS, pmColsFor, usePmStores, usePmCart, PmCartLine, pmEff, pmHasYour, pmKey, pmLine, pmSet, pmSummary, pmMerge, PmHead, PurchaseMatrix });
