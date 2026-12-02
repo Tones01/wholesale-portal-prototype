@@ -167,7 +167,7 @@ function FlowerPage() {
           <div>
             <div className="of-eyebrow" style={{ display:'flex', alignItems:'center', gap:10 }}><span style={{ width:24, height:2, background:'var(--ochre)' }}></span>Dried flower</div>
             <h1 style={{ fontFamily:'var(--font-sans)', fontWeight:300, fontSize:'clamp(36px,4.4vw,48px)', lineHeight:1.04, letterSpacing:'-0.02em', color:'var(--forest)', margin:'12px 0 8px' }}>Flower</h1>
-            <p style={{ margin:0, maxWidth:'56ch', fontSize:15.5, lineHeight:1.5, color:'var(--text-muted)', textWrap:'pretty' }}>Whole flower from producers across Saskatchewan and Manitoba. Enter cases per store and add everything at once. Arrow keys move between cells.</p>
+            <p style={{ margin:0, maxWidth:'56ch', fontSize:15.5, lineHeight:1.5, color:'var(--text-muted)', textWrap:'pretty' }}>Whole flower from producers across Saskatchewan and Manitoba. Type cases per store and they go straight to your cart. Arrow keys move between cells.</p>
           </div>
           <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
             {CATEGORIES[0].sub.slice(0, 3).map(s => { const on = f.types.includes(s);

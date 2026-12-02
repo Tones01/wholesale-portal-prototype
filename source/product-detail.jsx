@@ -89,9 +89,8 @@ function ProductDetail() {
         <div style={{ display:'flex', flexDirection:'column', gap:22, minWidth:0 }}>
           <div>
             <a href={ofFlower({ producer: p.producer })} className="of-eyebrow" style={{ color:'var(--text-muted)' }}>{p.producer}</a>
-            <h1 style={{ fontFamily:'var(--font-sans)', fontWeight:300, fontSize:'clamp(34px,3.8vw,46px)', lineHeight:1.05, letterSpacing:'-0.02em', color:'var(--forest)', margin:'10px 0 14px', textWrap:'balance' }}>{p.name}</h1>
+            <h1 style={{ fontFamily:'var(--font-sans)', fontWeight:300, fontSize:'clamp(34px,3.8vw,46px)', lineHeight:1.05, letterSpacing:'-0.02em', color:'var(--forest)', margin:'10px 0 14px', textWrap:'balance', display:'flex', alignItems:'center', gap:12 }}>{p.name}<InCartPill id={p.id} style={{ width:26, height:26 }} /></h1>
             <div style={{ display:'flex', flexWrap:'wrap', gap:6, alignItems:'center' }}>
-              <InCartPill id={p.id} detail />
               <OFD.Badge tone="forest" variant="soft">THC {p.thc}</OFD.Badge>
               <OFD.Badge tone="forest" variant="soft">CBD {p.cbd}</OFD.Badge>
               {v.sale ? <OFD.Badge tone="ochre" variant="solid">{'Sale \u2212' + v.sale + '% \u00b7 ends ' + shortDay(v.saleEnd)}</OFD.Badge> : pdHasYour(v) && <OFD.Badge tone="ochre" variant="soft">Your price</OFD.Badge>}
