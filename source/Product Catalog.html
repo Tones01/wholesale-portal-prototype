@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Open Fields — Product Catalog · Back office</title>
+<title>Open Fields · Catalogue · Back office</title>
 <link rel="stylesheet" href="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/tokens/fonts.css">
 <link rel="stylesheet" href="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/tokens/colors.css">
 <link rel="stylesheet" href="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/tokens/typography.css">
@@ -21,6 +21,10 @@
   ::selection { background: var(--ochre-100); }
   .of-eyebrow { font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); }
   image-slot, .slot-layer, .slot-cue { display: none !important; }
+  .bo-scroll { overflow-x: auto; }
+  .ct-row { min-width: 900px; }
+  @media (max-width: 1100px) { .ct-grid { grid-template-columns: 1fr !important; } }
+  @media (max-width: 760px) { .mc-2col { grid-template-columns: 1fr !important; } }
 </style>
 </head>
 <body>
@@ -29,6 +33,10 @@
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 <script src="_ds/open-fields-design-system-f6165368-eed9-4c57-a6fb-12c25eaeb9e4/_ds_bundle.js"></script>
+<script type="text/babel" src="landing-components.jsx"></script>
+<script type="text/babel" src="flower-data.jsx"></script>
+<script type="text/babel" src="merch-store.jsx"></script>
+<script type="text/babel" src="bo-kit.jsx"></script>
 <script type="text/babel" src="product-admin.jsx"></script>
 </body>
 </html>

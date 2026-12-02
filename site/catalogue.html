@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Open Fields — Product Catalog · Back office</title>
+<title>Open Fields · Catalogue · Back office</title>
 <link rel="stylesheet" href="/ds/tokens/fonts.css">
 <link rel="stylesheet" href="/ds/tokens/colors.css">
 <link rel="stylesheet" href="/ds/tokens/typography.css">
@@ -21,6 +21,10 @@
   ::selection { background: var(--ochre-100); }
   .of-eyebrow { font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); }
   image-slot, .slot-layer, .slot-cue { display: none !important; }
+  .bo-scroll { overflow-x: auto; }
+  .ct-row { min-width: 900px; }
+  @media (max-width: 1100px) { .ct-grid { grid-template-columns: 1fr !important; } }
+  @media (max-width: 760px) { .mc-2col { grid-template-columns: 1fr !important; } }
 </style>
 <link rel="stylesheet" href="/responsive.css">
 <script>document.addEventListener("error",function(t){t.target&&"IMG"===t.target.tagName&&(t.target.style.visibility="hidden")},!0);</script>
@@ -31,6 +35,10 @@
 <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
 <script src="/ds/_ds_bundle.js"></script>
+<script src="/landing-components.js"></script>
+<script src="/flower-data.js"></script>
+<script src="/merch-store.js"></script>
+<script src="/bo-kit.js"></script>
 <script src="/product-admin.js"></script>
 <script src="/proto-nav.js"></script>
 </body>

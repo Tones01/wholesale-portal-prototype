@@ -8,7 +8,7 @@
       ['Account.html', 'Account & stores']]],
     ['Back office', [
       ['Order Queue.html', 'Orders (from D365)'],
-      ['Product Catalog.html', 'Product catalogue'],
+      ['Product Catalog.html', 'Catalogue (read only)'],
       ['Merchandising.html#collections', 'Collections'],
       ['Merchandising.html#tags', 'Tags'],
       ['Merchandising.html#sales', 'Sale prices'],
