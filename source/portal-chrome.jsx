@@ -60,6 +60,41 @@ function ofStoresLabel(ids) {
   if (picked.length === 1) return picked[0].name + ' \u00b7 ' + picked[0].city + ', SK';
   return picked.map(s => s.name).join(' + ');
 }
+/* ============ Favourites (one list across every page, saved in this browser) ============ */
+const OF_FAVS_KEY = 'of-favs-v1';
+const OF_FAVS_START = ['f13', 'f2', 'f4', 'f9', 'f12'];
+function ofFavsGet() {
+  try { const v = JSON.parse(localStorage.getItem(OF_FAVS_KEY)); return Array.isArray(v) ? v : OF_FAVS_START; } catch (e) { return OF_FAVS_START; }
+}
+function ofFavsSet(next) {
+  try { localStorage.setItem(OF_FAVS_KEY, JSON.stringify(next)); } catch (e) {}
+  window.dispatchEvent(new CustomEvent('of-favs-change'));
+}
+function useOfFavs() {
+  const [favs, setF] = React.useState(ofFavsGet);
+  React.useEffect(() => {
+    const h = () => setF(ofFavsGet());
+    const s = e => { if (e.key === OF_FAVS_KEY) h(); };
+    window.addEventListener('of-favs-change', h); window.addEventListener('storage', s);
+    return () => { window.removeEventListener('of-favs-change', h); window.removeEventListener('storage', s); };
+  }, []);
+  const set = React.useCallback(u => ofFavsSet(typeof u === 'function' ? u(ofFavsGet()) : u), []);
+  return [favs, set];
+}
+// Heart toggle. Saved products show up under Account > Planner > Favourites.
+function FavHeart({ id, name, size = 34, style }) {
+  const [favs, setFavs] = useOfFavs();
+  const on = favs.includes(id);
+  const label = on ? 'Remove ' + name + ' from favourites' : 'Save ' + name + ' to favourites';
+  const ic = Math.round(size * 0.5);
+  return React.createElement('button', { type: 'button', 'aria-pressed': on, 'aria-label': label, title: on ? 'Saved to favourites' : 'Save to favourites',
+    onClick: e => { e.preventDefault(); e.stopPropagation(); setFavs(f => f.includes(id) ? f.filter(x => x !== id) : [...f, id]); },
+    style: { width: size, height: size, flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer',
+      borderRadius: '50%', border: '1.5px solid ' + (on ? 'var(--ochre-600)' : 'var(--ivory-300)'), background: on ? 'var(--ochre-100)' : 'var(--white, #fff)',
+      color: on ? 'var(--ochre-600)' : 'var(--forest)', transition: 'background 140ms, border-color 140ms', ...style } },
+    React.createElement('svg', { width: ic, height: ic, viewBox: '0 0 24 24', fill: on ? 'currentColor' : 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+      React.createElement('path', { d: 'M2 9.5a5.5 5.5 0 0 1 9.59-3.68.56.56 0 0 0 .82 0A5.5 5.5 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.49 5.32a2 2 0 0 1-3 .02L5 15c-1.5-1.5-3-3.2-3-5.5' })));
+}
 /* ============ Shared cart (one cart across every page, saved in this browser) ============ */
 const OF_CART_KEY = 'of-cart-v1';
 let ofCartMem = null;
@@ -363,7 +398,7 @@ function Footer() {
   );
 }
 
-Object.assign(window, { ofFlower, CATEGORIES, InCartPill, OF_STORES, ofGetStore, ofSetStore, useOfStore, ofGetStores, ofSetStores, useOfStores, ofStoresLabel, useSharedLines, ofCartSetQty, ofCartQty, ofCartGet, ofSubmitOrders, TopBar, Header, MegaMenu, CartDrawer, Footer });
+Object.assign(window, { ofFlower, CATEGORIES, InCartPill, FavHeart, useOfFavs, ofFavsGet, OF_STORES, ofGetStore, ofSetStore, useOfStore, ofGetStores, ofSetStores, useOfStores, ofStoresLabel, useSharedLines, ofCartSetQty, ofCartQty, ofCartGet, ofSubmitOrders, TopBar, Header, MegaMenu, CartDrawer, Footer });
 
 /* ============ Contact: message your rep, or call, text or email ============ */
 const OF_CHAT_KEY = 'of-chat-v1';

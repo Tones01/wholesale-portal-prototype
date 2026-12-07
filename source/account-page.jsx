@@ -295,7 +295,7 @@ function AccountPage() {
   const [store, setStore] = useOfStore();
   const [invStatus, setInvStatus] = useState('All');
   const [notices, setNotices] = useState(AC_NOTICES);
-  const [favs, setFavs] = useState(AC_FAVS);
+  const [favs, setFavs] = useOfFavs();
   const [notify, setNotify] = useState({});
   const [qtys, setQty] = usePmCart();
   const [shopOpen, setShopOpen] = useState(false);
