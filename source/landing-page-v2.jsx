@@ -283,7 +283,7 @@ function ProductCardV2({ p, density }) {
         React.createElement('span', { style: { fontSize: 11, color: 'var(--text-caption)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, m.sku)),
       React.createElement('div', { style: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 } },
         React.createElement('div', { style: { fontWeight: 500, fontSize: 16, lineHeight: 1.2, color: 'var(--forest)', letterSpacing: '-0.01em' } }, p.name),
-        m.id.indexOf('lp-') !== 0 && React.createElement(FavHeart, { id: m.id, name: p.name, size: 30, style: { marginTop: -4 } })),
+        React.createElement(FavHeart, { id: m.id, name: p.name, size: 30, style: { marginTop: -4 } })),
       React.createElement('div', { style: { fontSize: 12.5, color: 'var(--text-muted)', display: 'flex', gap: '2px 8px', flexWrap: 'wrap', lineHeight: 1.5, whiteSpace: 'nowrap' } },
         [(CAT_META[p.cat] || {}).label || p.cat, p.strain, 'THC ' + p.thc].concat(m.vs.length > 1 ? [] : [v.size]).map((t, i) => React.createElement(React.Fragment, { key: i }, i > 0 && React.createElement('span', { style: { color: 'var(--ivory-300)' } }, '·'), React.createElement('span', null, t)))),
       m.vs.length > 1 && React.createElement('div', { role: 'group', 'aria-label': 'Size', style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 } },
@@ -339,7 +339,7 @@ function favCard(f) {
 }
 function FavouritesRail({ cols, density }) {
   const [favs] = useOfFavs();
-  const items = favs.map(id => (window.FLOWER_SEED || []).find(f => f.id === id)).filter(Boolean).map(favCard);
+  const items = [...favs].reverse().map(ofFavItem).filter(Boolean).map(x => x.flower ? favCard(x.flower) : x.other);
   if (!items.length) return React.createElement('section', { id: 'favourites', style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px 64px', scrollMarginTop: 96 } },
     React.createElement(RailHeadV2, { eyebrow: 'Saved with the heart', title: 'Your favourites' }),
     React.createElement('p', { style: { fontSize: 14, color: 'var(--text-muted)', margin: 0 } }, 'Tap the heart on any product and it shows up here, ready to order.'));

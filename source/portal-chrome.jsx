@@ -81,7 +81,15 @@ function useOfFavs() {
   const set = React.useCallback(u => ofFavsSet(typeof u === 'function' ? u(ofFavsGet()) : u), []);
   return [favs, set];
 }
-// Heart toggle. Saved products show up under Account > Planner > Favourites.
+// A favourite is a flower id ('f2') or, for other categories, 'lp-' + the product's slug.
+const ofSlug = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+function ofFavItem(id) {
+  const f = (window.FLOWER_SEED || []).find(x => x.id === id);
+  if (f) return { flower: f };
+  const p = (window.PRODUCTS || []).find(x => 'lp-' + ofSlug(x.name) === id);
+  return p ? { other: p } : null;
+}
+// Heart toggle. Saved products show up on the home page and under Account > Planner > Favourites.
 function FavHeart({ id, name, size = 34, style }) {
   const [favs, setFavs] = useOfFavs();
   const on = favs.includes(id);
@@ -398,7 +406,7 @@ function Footer() {
   );
 }
 
-Object.assign(window, { ofFlower, CATEGORIES, InCartPill, FavHeart, useOfFavs, ofFavsGet, OF_STORES, ofGetStore, ofSetStore, useOfStore, ofGetStores, ofSetStores, useOfStores, ofStoresLabel, useSharedLines, ofCartSetQty, ofCartQty, ofCartGet, ofSubmitOrders, TopBar, Header, MegaMenu, CartDrawer, Footer });
+Object.assign(window, { ofFlower, CATEGORIES, InCartPill, FavHeart, useOfFavs, ofFavsGet, ofFavItem, OF_STORES, ofGetStore, ofSetStore, useOfStore, ofGetStores, ofSetStores, useOfStores, ofStoresLabel, useSharedLines, ofCartSetQty, ofCartQty, ofCartGet, ofSubmitOrders, TopBar, Header, MegaMenu, CartDrawer, Footer });
 
 /* ============ Contact: message your rep, or call, text or email ============ */
 const OF_CHAT_KEY = 'of-chat-v1';

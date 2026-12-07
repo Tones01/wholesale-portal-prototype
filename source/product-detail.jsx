@@ -148,8 +148,9 @@ function ProductDetail() {
         </div>
         <div className="pd-related">
           {related.map(r => { const rv = r.variants[0];
-            return <a key={r.id} href={'Product Detail.html?id=' + r.id} className="pd-card" style={{ display:'flex', flexDirection:'column', background:'var(--white)', border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-lg)', overflow:'hidden', color:'inherit' }}>
+            return <a key={r.id} href={'Product Detail.html?id=' + r.id} className="pd-card" style={{ position:'relative', display:'flex', flexDirection:'column', background:'var(--white)', border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-lg)', overflow:'hidden', color:'inherit' }}>
               <ProductImage cat="Flower" ratio="4 / 3" />
+              <FavHeart id={r.id} name={r.name} size={32} style={{ position:'absolute', top:10, right:10 }} />
               <div style={{ padding:'14px 16px 16px', display:'flex', flexDirection:'column', gap:4 }}>
                 <span className="of-eyebrow" style={{ fontSize:10.5 }}>{r.producer}</span>
                 <span style={{ fontSize:15, fontWeight:500, color:'var(--forest)' }}>{r.name}</span>
