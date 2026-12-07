@@ -73,11 +73,6 @@
   .note { margin-top: 10px; font-size: 13.5px; color: var(--text-muted); max-width: 70ch; line-height: 1.5; }
   .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
   .stat { font-size: 30px; font-weight: 300; letter-spacing: -.02em; color: var(--forest); margin: 0 0 6px; }
-  .about { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: start; }
-  .about p { font-size: 16px; line-height: 1.6; margin: 0 0 14px; max-width: 62ch; }
-  .about ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
-  .about li { background: var(--white); border: 1px solid var(--ivory-300); border-radius: 12px; padding: 12px 14px; font-size: 14.5px; line-height: 1.45; }
-  .about li b { color: var(--forest); }
   footer { padding: 32px 0 90px; font-size: 13px; color: var(--text-muted); border-top: 1px solid var(--ivory-300); }
   @media (max-width: 760px) {
     .wrap { padding: 0 18px; }
@@ -87,7 +82,7 @@
     .flowrow .arrow { transform: rotate(90deg); height: 24px; }
     .btn { width: 100%; justify-content: center; }
     .doors { grid-template-columns: 1fr; }
-    .grid3, .about { grid-template-columns: 1fr; }
+    .grid3 { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -100,7 +95,7 @@
     <p class="lede">An interactive prototype for a cannabis wholesale distributor serving licensed retailers in Saskatchewan and Manitoba. Buyers order for several stores at once. Orders go straight into the ERP. The team runs merchandising without a developer.</p>
     <div class="who"><strong>Designed and built by Ethan Tonnies</strong>
       <a class="chip dark" href="https://ethan-tonnies.vercel.app">Portfolio</a>
-      <a class="chip" href="resume.html">Resume</a>
+      <a class="chip" href="https://ethan-tonnies.vercel.app/resume">Resume</a>
       <a class="chip" href="https://www.linkedin.com/in/ethan-tonnies-133630196/" target="_blank" rel="noopener">LinkedIn</a>
       <a class="chip" href="https://github.com/Tones01/wholesale-portal-prototype" target="_blank" rel="noopener">Code on GitHub</a>
       <a class="chip" href="mailto:ethan.tonnies@gmail.com">Email</a>
@@ -207,29 +202,6 @@
     </ul>
   </div></section>
 
-  <section class="blk" id="about"><div class="wrap">
-    <h2>About me</h2>
-    <p class="sub">Ethan Tonnies · Saskatoon, SK</p>
-    <div class="about">
-      <div>
-        <img src="assets/ethan-tonnies.jpg" alt="Ethan Tonnies" width="120" height="120" style="width:120px; height:120px; border-radius:12px; object-fit:cover; margin:0 0 18px; display:block; border:1px solid var(--ivory-300);">
-        <p>I design and prototype the workflows behind a wholesale business, from purchasing and the warehouse to the retail buyers who order. Today I run marketing, ERP data and technology projects at a cannabis distributor serving retailers in Saskatchewan and Manitoba.</p>
-        <p>I start with the people using the system, turn what I hear into requirements, and build working prototypes with AI so teams can react to something real instead of a document.</p>
-        <div class="who" style="margin-top:6px">
-          <a class="chip dark" href="https://ethan-tonnies.vercel.app">Full portfolio</a>
-          <a class="chip" href="resume.html">View resume</a>
-          <a class="chip" href="https://www.linkedin.com/in/ethan-tonnies-133630196/" target="_blank" rel="noopener">LinkedIn</a>
-          <a class="chip" href="https://github.com/Tones01" target="_blank" rel="noopener">GitHub</a>
-          <a class="chip" href="mailto:ethan.tonnies@gmail.com">ethan.tonnies@gmail.com</a>
-        </div>
-      </div>
-      <ul>
-        <li><b>62% to 94%</b> product data accuracy after leading the move to lot-level data in Microsoft Dynamics 365</li>
-        <li><b>About 14 hours a week</b> of manual reporting automated with Power Query, Power Automate and AI-assisted builds</li>
-        <li><b>150 attendees</b> at the annual trade show I created, including about 75 of Saskatchewan's roughly 200 retailers</li>
-      </ul>
-    </div>
-  </div></section>
 </main>
 <footer><div class="wrap">Interactive prototype built as a static site. Sample data is saved in your browser only. Use <b>Prototype screens</b> (bottom left) to jump anywhere, or <b>Reset demo data</b> to start fresh. Not a live ordering site, and no orders are placed.</div></footer>
 <script>
