@@ -34,7 +34,7 @@ An interactive prototype of a B2B wholesale ordering portal for a Western Canadi
 ## Design decisions
 
 - **One way to order, everywhere.** Every quantity box on Home, Flower, the product page and Favourites writes straight to one shared cart, so a number on screen is always the number in the cart. The cart is the review step, grouped by store, and nothing is final until Submit.
-- **Desktop first, phone friendly.** Wholesale buyers place large, multi-store orders at a desk, so the layout is designed for dense, scannable ordering on a laptop. On a phone, product rows swipe, the header stacks, and the size-by-store grid stacks so all three stores stay visible.
+- **Desktop first.** Wholesale buyers place large, multi-store orders at a desk, so the layout is designed for dense, scannable ordering on a laptop.
 - **Multi-store first.** Pricing, ordering, invoices and notices all work per store or rolled up, because that's how chain retailers actually buy.
 - **Merchandising without dev tickets.** The team sets collections, tags and sale prices themselves, and the home page updates on its own. Everything a buyer sees is driven by that data, not hard-coded.
 - **The ERP stays the system of record.** Orders flow straight into D365, so nobody re-keys anything. Product data comes from the master catalogue and goes live on receipt. The back office shows status and exceptions instead of asking people to process orders or publish products by hand.
