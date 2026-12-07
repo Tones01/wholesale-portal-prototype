@@ -54,14 +54,14 @@ function otBuild() {
   });
   let live = []; try { live = JSON.parse(localStorage.getItem('of-orders-v1') || '[]'); } catch (e) {}
   const mine = live.map((o, i) => { const lines = o.lines.map(l => ({ sku: l.sku || '', name: l.brand + ' — ' + l.name, qty: l.qty, unit: 'cs', price: l.casePrice, total: +(l.qty * l.casePrice).toFixed(2) }));
-    return { id: o.id, store: 'Prairie Rose Cannabis · ' + o.storeName, city: o.city + ', SK', banner: 'Prairie Rose Group', crsa: 'CRSA-SK-22041', at: o.at, so: 'SO-' + (118480 + live.length - i), status: 'received', lines, total: +lines.reduce((t, l) => t + l.total, 0).toFixed(2), inv: '', fromYou: true }; });
+    return { id: o.id, store: 'Prairie Rose Cannabis · ' + o.storeName, city: o.city + ', SK', banner: 'Prairie Rose Group', crsa: 'CRSA-SK-22041', at: o.at, so: 'SO-' + (118480 + live.length - i), status: 'received', lines, total: +lines.reduce((t, l) => t + l.total, 0).toFixed(2), inv: '', fromYou: true, viaSheet: !!o.viaSheet }; });
   return [...mine, ...seed].sort((a, b) => b.at - a.at);
 }
 
 function OtTimeline({ o }) {
   const idx = OT_FLOW.findIndex(f => f[0] === o.status);
   const steps = [
-    ['Submitted on the portal', otFmt(o.at)],
+    [o.viaSheet ? 'Uploaded from a spreadsheet, checked on the portal' : 'Submitted on the portal', otFmt(o.at)],
     ['Sales order created in D365', o.unsynced ? 'Not yet: see the issue above' : o.so + ' · ' + otFmt(o.at + 60e3)],
     ['Picking in the warehouse', idx >= 1 ? 'Started ' + otFmt(o.at + 5 * 3600e3) : 'Next'],
     ['Shipped', idx >= 2 ? 'On the ' + otDay(otNextRoute(o.at)) + ' route' : 'Planned for ' + otDay(otNextRoute(o.at))],
@@ -173,7 +173,7 @@ function OrdersApp() {
           {rows.map(o => { const ex = exOf(o);
             return <button type="button" key={o.id} className="ot-row" onClick={() => setOpen(o)} style={{ all: 'unset', boxSizing: 'border-box', width: '100%', cursor: 'pointer', display: 'grid', gridTemplateColumns: COLS, gap: 12, padding: '13px 18px', alignItems: 'center', borderTop: '1px solid ' + mSoft, background: o.fromYou ? '#F4F8F2' : 'var(--white)' }}>
               <span><span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: mInk }}>{o.id}</span><span style={{ fontSize: 12, color: mMuted }}>{o.unsynced ? 'No sales order yet' : o.so}</span></span>
-              <span style={{ minWidth: 0 }}><span style={{ display: 'block', fontSize: 14, fontWeight: 500, color: mInk, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{o.store}</span><span style={{ fontSize: 12, color: mMuted }}>{o.city}{o.fromYou && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, color: 'var(--status-positive)' }}>· from your cart</span>}</span></span>
+              <span style={{ minWidth: 0 }}><span style={{ display: 'block', fontSize: 14, fontWeight: 500, color: mInk, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{o.store}</span><span style={{ fontSize: 12, color: mMuted }}>{o.city}{o.fromYou && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, color: 'var(--status-positive)' }}>{o.viaSheet ? '· uploaded from a spreadsheet' : '· from your cart'}</span>}</span></span>
               <span style={{ fontSize: 13.5, color: o.banner ? 'var(--text-body)' : 'var(--text-caption)' }}>{o.banner || 'Independent'}</span>
               <span style={{ fontSize: 13, color: 'var(--text-body)' }}>{otFmt(o.at)}</span>
               <span style={{ fontSize: 13.5, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{o.lines.length}</span>

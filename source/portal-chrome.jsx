@@ -99,7 +99,7 @@ function ofSubmitOrders(lines) {
   let prev = []; try { prev = JSON.parse(localStorage.getItem(OF_ORDERS_KEY) || '[]'); } catch (e) {}
   let seq = 58300 + prev.length;
   const now = Date.now();
-  const orders = groups.map(g => ({ id: 'OF-' + (++seq), store: g.st.id, storeName: g.st.name, city: g.st.city, at: now,
+  const orders = groups.map(g => ({ id: 'OF-' + (++seq), store: g.st.id, storeName: g.st.name, city: g.st.city, at: now, viaSheet: g.lines.some(l => l.p.via === 'sheet'),
     lines: g.lines.map(l => ({ name: l.p.name, brand: l.p.brand, sku: l.p.sku || '', qty: l.qty, casePrice: l.p.casePrice })),
     total: g.lines.reduce((s, l) => s + l.p.casePrice * l.qty, 0) }));
   try { localStorage.setItem(OF_ORDERS_KEY, JSON.stringify([...orders, ...prev].slice(0, 30))); } catch (e) {}
@@ -198,6 +198,9 @@ function Header({ shopOpen, setShopOpen, cartCount, cartTotal, onCart }) {
         React.createElement('input', { type: 'search', 'aria-label': 'Search products', placeholder: 'Search producers, products, SKUs…', defaultValue: new URLSearchParams(location.search).get('q') || '', onKeyDown: e => { if (e.key === 'Enter') { const v = e.target.value.trim(); location.href = ofFlower(v ? { q: v } : {}); } }, style: { flex: 1, border: 'none', outline: 'none', background: 'transparent', fontFamily: 'var(--font-sans)', fontSize: 15, color: 'var(--forest)' } }),
         React.createElement('kbd', { style: { fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--text-caption)', border: '1px solid var(--ivory-300)', borderRadius: 5, padding: '2px 7px' } }, '⌘K'),
       ),
+      React.createElement('button', { type: 'button', className: 'of-hdr-icon', 'aria-label': 'Order from a spreadsheet', title: 'Order from a spreadsheet', onClick: () => window.dispatchEvent(new CustomEvent(OF_SHEET_EVENT)), style: { display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500, color: 'var(--forest)', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'var(--font-sans)' } },
+        React.createElement(Lu, { name: 'grid', size: 18 }), React.createElement('span', { className: 'hdr-label' }, 'Spreadsheet')),
+      React.createElement(SheetOrder, { onCart }),
       React.createElement('a', { href: 'Wholesale Landing v2.html#reorder', className: 'of-hdr-icon', 'aria-label': 'Reorder', style: { display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500, color: 'var(--forest)' } },
         React.createElement(Lu, { name: 'reorder', size: 18 }), React.createElement('span', { className: 'hdr-label' }, 'Reorder')),
       React.createElement('a', { href: 'Account.html', className: 'of-hdr-icon', 'aria-label': 'Account', style: { display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500, color: 'var(--forest)' } },
@@ -465,3 +468,189 @@ function ContactWidget() {
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { const el = document.querySelector('.of-hdr-search input'); if (el) { e.preventDefault(); el.focus(); el.select(); } }
 });
+
+/* ============ Order from a spreadsheet: download a priced sheet, fill it in Excel, upload it back ============ */
+// For chain buyers who already plan orders in Excel. The upload is checked against live stock and prices,
+// then lands in the same shared cart as the grid, so it still becomes one order per store on submit.
+const OF_SHEET_EVENT = 'of-sheet-open';
+const ofSheetEff = v => (v.your !== '' && !isNaN(Number(v.your))) ? Number(v.your) : Number(v.reg);
+const ofSheetCase = v => Math.round(ofSheetEff(v) * v.cs * 100) / 100;
+const ofSheetFixed = ['SKU', 'Product', 'Producer', 'Size', 'Units per case', 'Case price', 'Cases in stock'];
+function ofCsvCell(x) { const s = String(x == null ? '' : x); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function ofCsvParse(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  text = String(text || '').replace(/^﻿/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; continue; }
+    if (c === '"') q = true; else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(x => String(x).trim() !== ''));
+}
+function ofSheetBuild(storeIds, fill) {
+  const stores = OF_STORES.filter(s => storeIds.includes(s.id));
+  const out = [ofSheetFixed.concat(stores.map(s => s.name)).map(ofCsvCell).join(',')];
+  (window.FLOWER_SEED || []).forEach(p => p.variants.forEach(v => {
+    const f = fill && fill[p.sku + '|' + v.size];
+    const price = f && f.price != null ? f.price : ofSheetCase(v);
+    const qty = stores.map(s => (f && f.qty && f.qty[s.id]) || '');
+    out.push([p.sku, p.name, p.producer, v.size, v.cs, price.toFixed(2), v.stock].concat(qty).map(ofCsvCell).join(','));
+  }));
+  if (fill && fill.extra) fill.extra.forEach(r => out.push(r.map(ofCsvCell).join(',')));
+  return out.join('\r\n');
+}
+// A filled-in example for the demo: a normal order with one line short on stock, one price that changed, and one code we don't carry.
+function ofSheetSample() {
+  const fill = {
+    'OF-FL-1042|3.5 g': { qty: { s1: 4, s2: 3, s3: 2 } },
+    'OF-FL-1180|7 g': { qty: { s1: 2, s2: 2, s3: 1 } },
+    'OF-FL-1211|3.5 g': { qty: { s1: 2, s3: 2 } },
+    'OF-FL-1430|7 g': { qty: { s1: 2, s2: 1, s3: 1 } },
+    'OF-FL-1305|3.5 g': { qty: { s1: 4, s2: 3, s3: 2 } },
+    'OF-FL-1322|28 g': { qty: { s1: 1, s2: 1, s3: 1 }, price: 608 },
+    extra: [['OF-FL-1999', 'Midnight Coulee', 'Coulee Craft', '3.5 g', 24, '312.00', '', 2, 2, '']],
+  };
+  return ofSheetBuild(OF_STORES.map(s => s.id), fill);
+}
+function ofSheetCheck(text) {
+  const rows = ofCsvParse(text);
+  if (!rows.length) return { error: 'That file looks empty.' };
+  const head = rows[0].map(h => String(h).trim().toLowerCase());
+  const col = n => head.indexOf(n.toLowerCase());
+  const iSku = col('SKU'), iSize = col('Size'), iPrice = col('Case price');
+  if (iSku < 0 || iSize < 0) return { error: 'We couldn’t find the SKU and Size columns. Start from the order sheet you downloaded.' };
+  const storeCols = OF_STORES.map(st => ({ st, i: col(st.name) })).filter(x => x.i >= 0);
+  if (!storeCols.length) return { error: 'We couldn’t find a column for any of your stores.' };
+  const ready = [], issues = [];
+  rows.slice(1).forEach(r => {
+    const sku = String(r[iSku] || '').trim(), size = String(r[iSize] || '').trim();
+    const asks = storeCols.map(({ st, i }) => ({ st, qty: Math.floor(Number(String(r[i] || '').trim()) || 0) })).filter(a => a.qty > 0);
+    if (!sku || !asks.length) return;
+    const p = (window.FLOWER_SEED || []).find(x => x.sku === sku);
+    const v = p && p.variants.find(x => x.size === size);
+    const cases = asks.reduce((t, a) => t + a.qty, 0);
+    if (!p || !v) { issues.push({ id: 'nf-' + sku + size, kind: 'missing', title: (r[1] || sku) + (size ? ' · ' + size : ''), sku, cases, choice: 'remove' }); return; }
+    const line = { p, v, asks, price: ofSheetCase(v) };
+    const sheetPrice = iPrice >= 0 ? Number(String(r[iPrice] || '').replace(/[$,\s]/g, '')) : NaN;
+    if (!isNaN(sheetPrice) && sheetPrice > 0 && Math.abs(sheetPrice - line.price) > 0.005) issues.push({ id: 'pr-' + sku + size, kind: 'price', title: p.name + ' · ' + size, line, was: sheetPrice, now: line.price, choice: 'keep' });
+    if (cases > v.stock) issues.push({ id: 'st-' + sku + size, kind: 'stock', title: p.name + ' · ' + size, line, asked: cases, stock: v.stock, choice: 'fill' });
+    ready.push(line);
+  });
+  return { ready, issues };
+}
+// Apply the buyer's choices and turn the sheet into cart lines (one per product, size and store).
+function ofSheetLines(res) {
+  const out = [];
+  res.ready.forEach(line => {
+    const mine = res.issues.filter(x => x.line === line);
+    if (mine.some(x => x.choice === 'remove')) return;
+    const short = mine.find(x => x.kind === 'stock');
+    let left = short ? line.v.stock : Infinity;
+    line.asks.forEach(a => {
+      const qty = Math.min(a.qty, left); left -= qty;
+      if (qty > 0) out.push({ p: { key: line.p.id + '|' + line.v.size + '|' + a.st.id, store: a.st.id, sku: line.p.sku, brand: line.p.producer, name: line.p.name + ' · ' + line.v.size, cat: 'Flower', casePrice: line.price, via: 'sheet' }, qty });
+    });
+  });
+  return out;
+}
+function ofSheetDownload(name, text) {
+  const blob = new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+function SheetOrder({ onCart }) {
+  const [open, setOpen] = React.useState(false);
+  const [res, setRes] = React.useState(null);
+  const [err, setErr] = React.useState('');
+  const [added, setAdded] = React.useState(null);
+  const [fileName, setFileName] = React.useState('');
+  const [stores] = useOfStores();
+  const fileRef = React.useRef(null), boxRef = React.useRef(null);
+  const reset = () => { setRes(null); setErr(''); setAdded(null); setFileName(''); };
+  React.useEffect(() => { const h = () => { reset(); setOpen(true); }; window.addEventListener(OF_SHEET_EVENT, h); return () => window.removeEventListener(OF_SHEET_EVENT, h); }, []);
+  React.useEffect(() => {
+    if (!open) return;
+    const k = e => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', k);
+    setTimeout(() => { const b = boxRef.current && boxRef.current.querySelector('button, a[href], input'); b && b.focus(); }, 40);
+    return () => window.removeEventListener('keydown', k);
+  }, [open, res, added]);
+  if (!open) return null;
+  const run = (text, name) => { const r = ofSheetCheck(text); setFileName(name); if (r.error) { setErr(r.error); setRes(null); } else { setErr(''); setRes(r); } };
+  const onFile = e => { const f = e.target.files && e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => run(rd.result, f.name); rd.readAsText(f); e.target.value = ''; };
+  const choose = (id, choice) => setRes(r => ({ ...r, issues: r.issues.map(x => x.id === id ? { ...x, choice } : x) }));
+  const lines = res ? ofSheetLines(res) : [];
+  const cases = lines.reduce((t, l) => t + l.qty, 0), total = lines.reduce((t, l) => t + l.qty * l.p.casePrice, 0);
+  const storeCount = new Set(lines.map(l => l.p.store)).size;
+  const addToCart = () => {
+    const cur = ofCartGet().slice();
+    lines.forEach(l => { const i = cur.findIndex(x => x.p.key === l.p.key); if (i >= 0) cur[i] = { ...cur[i], qty: cur[i].qty + l.qty, p: { ...cur[i].p, via: 'sheet' } }; else cur.push(l); });
+    ofCartSet(cur); setAdded({ cases, total, stores: storeCount });
+  };
+  const ink = 'var(--forest)', muted = 'var(--text-muted)', line = 'var(--ivory-300)';
+  const btn = (primary, extra) => ({ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 44, padding: '0 18px', borderRadius: 'var(--radius-md, 10px)', border: primary ? 'none' : '1px solid ' + line, background: primary ? ink : 'var(--white)', color: primary ? 'var(--ivory)' : ink, font: 'inherit', fontSize: 14.5, fontWeight: 600, cursor: 'pointer', ...extra });
+  const pill = (on) => ({ border: '1px solid ' + (on ? ink : line), background: on ? ink : 'var(--white)', color: on ? 'var(--ivory)' : ink, borderRadius: 999, padding: '5px 12px', font: 'inherit', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' });
+  const step = (n, title, body, action) => <div style={{ display: 'grid', gridTemplateColumns: '32px 1fr', gap: 14, padding: '18px 0', borderTop: '1px solid var(--ivory-200)' }}>
+    <span style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--ivory-200)', color: ink, fontWeight: 700, fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{n}</span>
+    <div><div style={{ fontWeight: 600, fontSize: 15.5, color: ink }}>{title}</div><div style={{ fontSize: 14, color: muted, lineHeight: 1.55, margin: '4px 0 12px' }}>{body}</div>{action}</div></div>;
+  const issueText = x => x.kind === 'stock' ? 'You asked for ' + x.asked + ' cases; ' + x.stock + ' are in stock.'
+    : x.kind === 'price' ? 'Your sheet says ' + money(x.was) + ' a case; today it’s ' + money(x.now) + (x.now < x.was ? ' (now on sale).' : '.')
+    : 'We don’t carry product code ' + x.sku + '. Check with your rep for a match.';
+  const issueChoices = x => x.kind === 'stock' ? [['fill', 'Order the ' + x.stock + ' in stock'], ['remove', 'Remove']]
+    : x.kind === 'price' ? [['keep', 'Use today’s price'], ['remove', 'Remove']] : [['remove', 'Leave it off']];
+  const tone = { stock: ['#FCEFD9', '#8A5A12', 'Short on stock'], price: ['#E7EEF5', '#24476B', 'Price changed'], missing: ['#F8E3E1', '#8E2A22', 'Not found'] };
+  const body = added
+    ? <div style={{ padding: '8px 0 4px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--status-positive, #2F7A4D)', fontWeight: 600 }}><Lu name="check" size={20} stroke={2.4} />Added to your cart</div>
+        <p style={{ fontSize: 14.5, color: 'var(--text-body)', lineHeight: 1.6, margin: '10px 0 18px' }}>{added.cases} cases across {added.stores} {added.stores === 1 ? 'store' : 'stores'}, {money(added.total)} before tax and excise. They sit in the same cart as anything you ordered on the site, and still go in as one order per store when you submit.</p>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button type="button" style={btn(true)} onClick={() => { setOpen(false); onCart && onCart(); }}>Review cart <Lu name="arrowR" size={17} /></button>
+          <button type="button" style={btn(false)} onClick={() => setOpen(false)}>Keep shopping</button></div></div>
+    : res
+    ? <div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', margin: '2px 0 14px', fontSize: 13.5, color: muted }}>
+          <span>Checked <b style={{ color: ink }}>{fileName}</b> against live stock and prices.</span>
+          <button type="button" onClick={reset} style={{ border: 'none', background: 'none', padding: 0, font: 'inherit', fontSize: 13.5, fontWeight: 600, color: ink, textDecoration: 'underline', cursor: 'pointer' }}>Upload a different file</button></div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
+          <span style={{ background: '#E6F2EA', color: '#1F6B3A', borderRadius: 8, padding: '8px 12px', fontSize: 13.5, fontWeight: 600 }}>{lines.length} lines ready · {cases} cases · {money(total)}</span>
+          {res.issues.length > 0 && <span style={{ background: '#FCEFD9', color: '#8A5A12', borderRadius: 8, padding: '8px 12px', fontSize: 13.5, fontWeight: 600 }}>{res.issues.length} {res.issues.length === 1 ? 'thing needs' : 'things need'} a look</span>}</div>
+        {res.issues.map(x => <div key={x.id} style={{ border: '1px solid var(--ivory-200)', borderRadius: 10, padding: '12px 14px', marginBottom: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <span style={{ background: tone[x.kind][0], color: tone[x.kind][1], borderRadius: 999, padding: '2px 9px', fontSize: 11.5, fontWeight: 700 }}>{tone[x.kind][2]}</span>
+            <span style={{ fontWeight: 600, fontSize: 14, color: ink }}>{x.title}</span></div>
+          <div style={{ fontSize: 13.5, color: 'var(--text-body)', margin: '6px 0 8px' }}>{issueText(x)}</div>
+          <div role="radiogroup" aria-label={'Choose for ' + x.title} style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {issueChoices(x).map(([c, label]) => <button key={c} type="button" role="radio" aria-checked={x.choice === c} onClick={() => choose(x.id, c)} style={pill(x.choice === c)}>{label}</button>)}</div></div>)}
+        <details style={{ margin: '10px 0 4px' }}>
+          <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 600, color: ink }}>See the {lines.length} lines going to your cart</summary>
+          <div style={{ marginTop: 8, border: '1px solid var(--ivory-200)', borderRadius: 10, overflow: 'hidden' }}>
+            {lines.map(l => <div key={l.p.key} style={{ display: 'grid', gridTemplateColumns: '1fr auto auto', gap: 12, padding: '8px 12px', borderTop: '1px solid var(--ivory-100, #F6F3EC)', fontSize: 13 }}>
+              <span style={{ color: ink }}>{l.p.name} <span style={{ color: muted }}>· {(OF_STORES.find(s => s.id === l.p.store) || {}).name}</span></span>
+              <span style={{ color: muted }}>{l.qty} cs</span><span style={{ fontWeight: 600, color: ink, fontVariantNumeric: 'tabular-nums' }}>{money(l.qty * l.p.casePrice)}</span></div>)}</div></details>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
+          <button type="button" style={btn(true)} disabled={!lines.length} onClick={addToCart}>Add {lines.length} lines to cart <Lu name="arrowR" size={17} /></button></div></div>
+    : <div>
+        {step(1, 'Download your order sheet', 'A spreadsheet of what we carry, with today’s case prices and stock, and an empty column for each store you’re ordering for (' + OF_STORES.filter(s => stores.includes(s.id)).map(s => s.name).join(', ') + ').',
+          <button type="button" style={btn(false)} onClick={() => ofSheetDownload('open-fields-order-sheet.csv', ofSheetBuild(stores))}><Lu name="arrowDown" size={17} />Download order sheet (CSV)</button>)}
+        {step(2, 'Fill it in, in Excel', 'Type case counts under each store. Leave the rest of the sheet as it is.', null)}
+        {step(3, 'Upload it back', 'We check every line against live stock and prices, flag anything that changed, and add the rest to your cart.',
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <button type="button" style={btn(true)} onClick={() => fileRef.current && fileRef.current.click()}><Lu name="arrowUp" size={17} />Upload filled sheet</button>
+            <input ref={fileRef} type="file" accept=".csv,text/csv" onChange={onFile} style={{ display: 'none' }} aria-hidden="true" tabIndex={-1} />
+            <button type="button" onClick={() => run(ofSheetSample(), 'sample-order-sheet.csv')} style={{ border: 'none', background: 'none', padding: 0, font: 'inherit', fontSize: 14, fontWeight: 600, color: ink, textDecoration: 'underline', cursor: 'pointer' }}>Or try a filled-in example</button></div>)}
+        {err && <div role="alert" style={{ marginTop: 8, background: '#F8E3E1', color: '#8E2A22', borderRadius: 8, padding: '10px 12px', fontSize: 13.5 }}>{err}</div>}</div>;
+  return ReactDOM.createPortal(
+    <div style={{ position: 'fixed', inset: 0, zIndex: 10000, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '6vh 16px', background: 'rgba(13,33,27,0.45)', overflowY: 'auto' }} onMouseDown={e => { if (e.target === e.currentTarget) setOpen(false); }}>
+      <div ref={boxRef} role="dialog" aria-modal="true" aria-labelledby="of-sheet-title" style={{ width: 620, maxWidth: '100%', background: 'var(--white)', borderRadius: 16, boxShadow: '0 24px 60px rgba(13,33,27,0.25)', padding: '26px 28px 28px', fontFamily: 'var(--font-sans)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 6 }}>
+          <div><div className="of-eyebrow">For buyers who plan in Excel</div>
+            <h2 id="of-sheet-title" style={{ margin: '6px 0 0', fontWeight: 300, fontSize: 26, letterSpacing: '-0.02em', color: ink }}>{added ? 'Your sheet is in' : res ? 'Check your sheet' : 'Order from a spreadsheet'}</h2></div>
+          <button type="button" onClick={() => setOpen(false)} aria-label="Close" style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: ink, padding: 4 }}><Lu name="x" size={22} /></button></div>
+        {body}
+      </div></div>, document.body);
+}
+Object.assign(window, { SheetOrder, ofSheetCheck, ofSheetSample, OF_SHEET_EVENT });
