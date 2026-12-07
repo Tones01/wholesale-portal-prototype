@@ -230,7 +230,7 @@ function FavRow({ p, open, onToggle, qtys, setQty, onUnfav }) {
       </span>
       <span style={{ display:'flex', alignItems:'center', gap:6 }}>
         <span style={{ display:'inline-flex', alignItems:'center', gap:6, height:32, padding:'0 12px', borderRadius:'var(--radius-md)', border:`1.5px solid ${open ? 'var(--forest)' : 'var(--ivory-300)'}`, background:open ? 'var(--forest)' : 'var(--white)', color:open ? 'var(--ivory)' : 'var(--forest)', fontSize:13, fontWeight:500 }}>{open ? 'Done' : 'Order'}<Lu name="chevDown" size={13} style={{ transform:open ? 'rotate(180deg)' : 'none' }} /></span>
-        <button onClick={e => { e.stopPropagation(); onUnfav(); }} title="Remove from favourites" style={{ width:32, height:32, border:'none', background:'none', padding:0, cursor:'pointer', color:'var(--ochre-600)', display:'flex', alignItems:'center', justifyContent:'center' }}><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><path d={AICONS.heart.match(/d="([^"]+)"/)[1]} /></svg></button>
+        <FavHeart id={p.id} name={p.name} size={32} />
       </span>
     </div>
     {open && <div style={{ margin:'0 0 14px 58px', padding:'10px 14px 6px', border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-md)', overflowX:'auto' }}>
@@ -241,10 +241,27 @@ function FavRow({ p, open, onToggle, qtys, setQty, onUnfav }) {
     </div>}
   </div>;
 }
+// A saved product from another category. Those are ordered from the home page card in this demo.
+function OtherFavRow({ id, p }) {
+  return <div style={{ display:'grid', gridTemplateColumns:'44px minmax(0,1fr) auto auto', gap:14, alignItems:'center', padding:'12px 0', borderBottom:'1px solid var(--ivory-200)' }}>
+    <div style={{ width:44, height:44, borderRadius:'var(--radius-md)', overflow:'hidden' }}><ProductImage cat={p.cat} ratio="1 / 1" /></div>
+    <div style={{ display:'flex', flexDirection:'column', gap:2, minWidth:0 }}>
+      <span style={{ fontSize:15, fontWeight:500, color:'var(--forest)' }}>{p.name}</span>
+      <span style={{ fontSize:12.5, color:'var(--text-muted)' }}>{p.brand} · {(CAT_META[p.cat] || {}).label || p.cat} · {p.size} · {p.stock}</span>
+    </div>
+    <span style={{ display:'inline-flex', alignItems:'center', gap:10 }}><InCartPill id={id} style={{ height:22, fontSize:11.5 }} /><span style={{ fontSize:14, color:'var(--forest)', fontWeight:600, fontVariantNumeric:'tabular-nums' }}>{flMoney(p.casePrice)}<span style={{ fontSize:12, fontWeight:400, color:'var(--text-caption)' }}> /case</span></span></span>
+    <span style={{ display:'flex', alignItems:'center', gap:6 }}>
+      <a href="Wholesale Landing v2.html#favourites" style={{ display:'inline-flex', alignItems:'center', gap:6, height:32, padding:'0 12px', borderRadius:'var(--radius-md)', border:'1.5px solid var(--ivory-300)', background:'var(--white)', color:'var(--forest)', fontSize:13.5, fontWeight:500, whiteSpace:'nowrap' }}>Order</a>
+      <FavHeart id={id} name={p.name} size={32} />
+    </span>
+  </div>;
+}
 function Planner({ store, favs, setFavs, qtys, setQty, sum, onView, notify, setNotify }) {
   const [open, setOpen] = useState({});
   const dels = AC_DELIVERIES.filter(d => !store || d.store === store);
-  const favP = favs.map(id => FLOWER_SEED.find(p => p.id === id)).filter(Boolean);
+  const newest = [...favs].reverse();
+  const favP = newest.map(id => FLOWER_SEED.find(p => p.id === id)).filter(Boolean);
+  const favO = newest.map(id => [id, ofFavItem(id)]).filter(x => x[1] && x[1].other).map(x => [x[0], x[1].other]);
   const nt = id => setNotify(s => ({ ...s, [id]:!s[id] }));
   const bell = (id, on) => <button onClick={() => nt(id)} style={{ display:'inline-flex', alignItems:'center', gap:6, height:32, padding:'0 12px', borderRadius:'var(--radius-md)', border:`1.5px solid ${on ? 'var(--forest)' : 'var(--ivory-300)'}`, background:on ? 'var(--forest)' : 'var(--white)', color:on ? 'var(--ivory)' : 'var(--forest)', fontFamily:'var(--font-sans)', fontSize:13, fontWeight:500, cursor:'pointer', whiteSpace:'nowrap' }}><AIc name={on ? 'bellOn' : 'bell'} size={14} />{on ? 'Notifying' : 'Notify me'}</button>;
   return <div className="ac-two">
@@ -255,8 +272,10 @@ function Planner({ store, favs, setFavs, qtys, setQty, sum, onView, notify, setN
         {dels.map(d => <DeliveryRow key={d.id} d={d} />)}
       </section>
       <section>
-        <SecHead title="Favourites" count={favP.length} action={<a href="Flower Category.html" style={{ ...acLinkBtn }}>Browse flower<Lu name="arrowR" size={14} /></a>} />
-        {favP.map(p => <FavRow key={p.id} p={p} open={!!open[p.id]} onToggle={() => setOpen(o => ({ ...o, [p.id]:!o[p.id] }))} qtys={qtys} setQty={setQty} onUnfav={() => setFavs(f => f.filter(x => x !== p.id))} />)}
+        <SecHead title="Favourites" count={favP.length + favO.length} action={<a href="Flower Category.html" style={{ ...acLinkBtn }}>Browse flower<Lu name="arrowR" size={14} /></a>} />
+        {newest.map(id => { const it = ofFavItem(id); if (!it) return null; const p = it.flower;
+          return p ? <FavRow key={id} p={p} open={!!open[id]} onToggle={() => setOpen(o => ({ ...o, [id]:!o[id] }))} qtys={qtys} setQty={setQty} /> : <OtherFavRow key={id} id={id} p={it.other} />; })}
+        {!favP.length && !favO.length && <p style={{ fontSize:14, color:'var(--text-muted)' }}>Tap the heart on any product to save it here.</p>}
       </section>
     </div>
     <div style={{ display:'flex', flexDirection:'column', gap:44, minWidth:0 }}>
@@ -295,7 +314,7 @@ function AccountPage() {
   const [store, setStore] = useOfStore();
   const [invStatus, setInvStatus] = useState('All');
   const [notices, setNotices] = useState(AC_NOTICES);
-  const [favs, setFavs] = useState(AC_FAVS);
+  const [favs, setFavs] = useOfFavs();
   const [notify, setNotify] = useState({});
   const [qtys, setQty] = usePmCart();
   const [shopOpen, setShopOpen] = useState(false);

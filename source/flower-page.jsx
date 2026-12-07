@@ -80,7 +80,8 @@ function FlowerRow({ p, variants, qtys, setQty, last, open, onToggle }) {
         <div style={{ fontSize:15, fontWeight:600, color:'var(--forest)' }}>{flMoney(from)}<span style={{ fontSize:12, fontWeight:400, color:'var(--text-caption)' }}> /ea</span></div>
         <div style={{ fontSize:12, color:'var(--text-caption)' }}>{vs.length > 1 ? 'from' : vs[0].cs + '/cs'}</div>
       </div>
-      <div style={{ display:'flex', alignItems:'center', justifyContent:'flex-end', gap:12, minWidth:0 }}>
+      <div className="fl-act" style={{ display:'flex', alignItems:'center', justifyContent:'flex-end', gap:10, minWidth:0 }}>
+        <FavHeart id={p.id} name={p.name} />
         <span style={{ display:'inline-flex', alignItems:'center', gap:6, height:34, padding:'0 12px', borderRadius:'var(--radius-md)', border:`1.5px solid ${open ? 'var(--forest)' : 'var(--ivory-300)'}`, background:open ? 'var(--forest)' : 'var(--white)', color:open ? 'var(--ivory)' : 'var(--forest)', fontSize:13.5, fontWeight:500, whiteSpace:'nowrap', transition:'background 140ms, border-color 140ms' }}>{open ? 'Done' : sub.cases ? 'Edit' : 'Order'}<Lu name="chevDown" size={14} style={{ transform:open ? 'rotate(180deg)' : 'none', transition:'transform 180ms' }} /></span>
       </div>
     </div>

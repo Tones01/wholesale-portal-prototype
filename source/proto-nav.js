@@ -9,6 +9,7 @@
       ['Wholesale Landing v2.html', 'Home'],
       ['Flower Category.html', 'Shop: Flower'],
       ['Product Detail.html', 'Product detail'],
+      ['Wholesale Landing v2.html#sheet', 'Order from a spreadsheet'],
       ['Account.html', 'Account & stores']]],
     ['Team side (back office)', [
       ['Order Queue.html', 'Orders (from D365)'],
@@ -22,8 +23,9 @@
   // ---------- Guided tours: buyer side, team side, or the whole loop ----------
   var S = {
     login: ['Portal Login.html', 'Sign in', 'A retail store\u2019s buyer signs in here. Any email and password works. Brand-new retailers use <b>Apply for a buyer account</b>.'],
-    home: ['Wholesale Landing v2.html', 'Home', 'Untick a store under <b>Ordering for</b>, then type a case count on any product card. It goes straight into one shared cart.'],
-    flower: ['Flower Category.html', 'Flower', 'Open a product row to order every size for every store in one grid. Try a filter on the left.'],
+    home: ['Wholesale Landing v2.html', 'Home', 'Untick a store under <b>Ordering for</b>, then type a case count on any product card. It goes straight into one shared cart. Your regulars and favourites sit just below.'],
+    flower: ['Flower Category.html', 'Flower', 'Open a product row to order every size for every store in one grid. Tap the <b>heart</b> to save a favourite; it shows on the home page and in your account.'],
+    sheet: ['Wholesale Landing v2.html', 'Spreadsheet', 'Chain buyers plan in Excel, so they can order that way too. Click <b>Spreadsheet</b> at the top (the grid icon on a phone), then <b>Or try a filled-in example</b>. The portal checks stock and prices, then adds the lines to the same cart.'],
     product: ['Product Detail.html?id=f1', 'Product', 'Prairie Haze is on a supplier-funded sale. Add a few cases, then open the <b>cart</b> (top right) and submit. You get one order per store.'],
     account: ['Account.html', 'Account', 'Balances, invoices and deliveries for each store, or all stores rolled up. Questions? <b>Message your rep</b> sits bottom right on every buyer page.'],
     orders: ['Order Queue.html', 'Orders', 'Every portal order lands as a D365 sales order, one per store. Clear the three items under <b>Needs attention</b>.'],
@@ -34,9 +36,9 @@
     approve: ['Retail Accounts.html#requests', 'Retail accounts', 'Retailer requests wait here. <b>Approve</b> one with pricing, terms and credit, then invite a buyer.']
   };
   var TOURS = {
-    buyer: { name: 'Buyer tour', steps: [S.login, S.home, S.flower, S.product, S.account] },
+    buyer: { name: 'Buyer tour', steps: [S.login, S.home, S.flower, S.product, S.sheet, S.account] },
     team: { name: 'Team tour', steps: [S.orders, S.catalogue, S.collections, S.sales, S.approve] },
-    full: { name: 'Full tour', steps: [S.home, S.flower, S.product, S.orders, S.sales, S.catalogue, S.apply, S.approve] }
+    full: { name: 'Full tour', steps: [S.home, S.flower, S.product, S.sheet, S.orders, S.sales, S.catalogue, S.apply, S.approve] }
   };
   // Same page with only a different #hash doesn't reload on its own, so force it (the tour bar needs a fresh page).
   function go(url) {

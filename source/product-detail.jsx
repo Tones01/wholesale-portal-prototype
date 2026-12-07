@@ -89,7 +89,7 @@ function ProductDetail() {
         <div style={{ display:'flex', flexDirection:'column', gap:22, minWidth:0 }}>
           <div>
             <a href={ofFlower({ producer: p.producer })} className="of-eyebrow" style={{ color:'var(--text-muted)' }}>{p.producer}</a>
-            <h1 style={{ fontFamily:'var(--font-sans)', fontWeight:300, fontSize:'clamp(34px,3.8vw,46px)', lineHeight:1.05, letterSpacing:'-0.02em', color:'var(--forest)', margin:'10px 0 14px', textWrap:'balance', display:'flex', alignItems:'center', gap:12 }}>{p.name}<InCartPill id={p.id} style={{ width:26, height:26 }} /></h1>
+            <h1 style={{ fontFamily:'var(--font-sans)', fontWeight:300, fontSize:'clamp(34px,3.8vw,46px)', lineHeight:1.05, letterSpacing:'-0.02em', color:'var(--forest)', margin:'10px 0 14px', textWrap:'balance', display:'flex', alignItems:'center', gap:12 }}>{p.name}<InCartPill id={p.id} style={{ width:26, height:26 }} /><FavHeart id={p.id} name={p.name} size={40} style={{ marginLeft:'auto' }} /></h1>
             <div style={{ display:'flex', flexWrap:'wrap', gap:6, alignItems:'center' }}>
               <OFD.Badge tone="forest" variant="soft">THC {p.thc}</OFD.Badge>
               <OFD.Badge tone="forest" variant="soft">CBD {p.cbd}</OFD.Badge>
@@ -148,8 +148,9 @@ function ProductDetail() {
         </div>
         <div className="pd-related">
           {related.map(r => { const rv = r.variants[0];
-            return <a key={r.id} href={'Product Detail.html?id=' + r.id} className="pd-card" style={{ display:'flex', flexDirection:'column', background:'var(--white)', border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-lg)', overflow:'hidden', color:'inherit' }}>
+            return <a key={r.id} href={'Product Detail.html?id=' + r.id} className="pd-card" style={{ position:'relative', display:'flex', flexDirection:'column', background:'var(--white)', border:'1px solid var(--ivory-300)', borderRadius:'var(--radius-lg)', overflow:'hidden', color:'inherit' }}>
               <ProductImage cat="Flower" ratio="4 / 3" />
+              <FavHeart id={r.id} name={r.name} size={32} style={{ position:'absolute', top:10, right:10 }} />
               <div style={{ padding:'14px 16px 16px', display:'flex', flexDirection:'column', gap:4 }}>
                 <span className="of-eyebrow" style={{ fontSize:10.5 }}>{r.producer}</span>
                 <span style={{ fontSize:15, fontWeight:500, color:'var(--forest)' }}>{r.name}</span>

@@ -65,6 +65,14 @@
   ul.dec b { display: block; color: var(--forest); font-size: 15.5px; margin-bottom: 3px; }
   .done { display: none; margin: 0 0 20px; padding: 14px 18px; border-radius: 12px; background: #E3F1E7; color: #1F6B3A; font-weight: 600; }
   :target.done, .done.show { display: block; }
+  .who { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 14.5px; color: var(--text-body); }
+  .who strong { color: var(--forest); font-weight: 600; margin-right: 4px; }
+  .chip { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--white); border: 1px solid var(--ivory-300); color: var(--forest); font-size: 13.5px; font-weight: 600; text-decoration: none; }
+  .chip:hover { border-color: var(--forest); }
+  .chip.dark { background: var(--forest); border-color: var(--forest); color: var(--ivory); }
+  .note { margin-top: 10px; font-size: 13.5px; color: var(--text-muted); max-width: 70ch; line-height: 1.5; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+  .stat { font-size: 30px; font-weight: 300; letter-spacing: -.02em; color: var(--forest); margin: 0 0 6px; }
   footer { padding: 32px 0 90px; font-size: 13px; color: var(--text-muted); border-top: 1px solid var(--ivory-300); }
   @media (max-width: 760px) {
     .wrap { padding: 0 18px; }
@@ -74,6 +82,7 @@
     .flowrow .arrow { transform: rotate(90deg); height: 24px; }
     .btn { width: 100%; justify-content: center; }
     .doors { grid-template-columns: 1fr; }
+    .grid3 { grid-template-columns: 1fr; }
   }
 </style>
 <link rel="stylesheet" href="/responsive.css">
@@ -87,12 +96,19 @@
     <div class="eb">Portfolio prototype · sample data</div>
     <h1>A wholesale ordering portal, and the back office that runs it</h1>
     <p class="lede">An interactive prototype for a cannabis wholesale distributor serving licensed retailers in Saskatchewan and Manitoba. Buyers order for several stores at once. Orders go straight into the ERP. The team runs merchandising without a developer.</p>
-    <div class="by">Designed by Ethan Tonnies · Products, retailers and people are fictional</div>
+    <div class="who"><strong>Designed and built by Ethan Tonnies</strong>
+      <a class="chip dark" href="https://ethan-tonnies.vercel.app">Portfolio</a>
+      <a class="chip" href="https://ethan-tonnies.vercel.app/resume">Resume</a>
+      <a class="chip" href="https://www.linkedin.com/in/ethan-tonnies-133630196/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="chip" href="https://github.com/Tones01/wholesale-portal-prototype" target="_blank" rel="noopener">Code on GitHub</a>
+      <a class="chip" href="mailto:ethan.tonnies@gmail.com">Email</a>
+    </div>
+    <p class="note">A personal concept prototype, built on my own time and shaped by buyer research from my day job. It is not Open Fields' production portal. Products, retailers and people are fictional.</p>
     <div class="doors">
       <button type="button" class="door" onclick="window.ofStartTour && ofStartTour('buyer')">
-        <span class="eb">Buyer side · 5 steps</span>
+        <span class="eb">Buyer side · 6 steps</span>
         <span class="door-t">See it as a buyer &rarr;</span>
-        <span class="door-p">You run three cannabis stores. Sign in, order for all of them at once, submit, and check your account.</span>
+        <span class="door-p">You run three cannabis stores. Sign in, order for all of them at once, try a spreadsheet upload, and check your account.</span>
       </button>
       <button type="button" class="door" onclick="window.ofStartTour && ofStartTour('team')">
         <span class="eb">Team side · 5 steps</span>
@@ -100,16 +116,25 @@
         <span class="door-p">You work at the distributor. Track orders from the ERP, run merchandising and sales, and approve new retailers.</span>
       </button>
     </div>
-    <div class="alt"><a href="#" onclick="window.ofStartTour && ofStartTour('full'); return false;">Or take the full 8-step tour through both sides</a><span>·</span><a href="/">Explore on my own</a></div>
+    <div class="alt"><a href="#" onclick="window.ofStartTour && ofStartTour('full'); return false;">Or take the full 9-step tour through both sides</a><span>·</span><a href="/">Explore on my own</a></div>
   </div>
   <section class="blk"><div class="wrap">
     <h2>The problem</h2>
     <p class="sub">Retail buyers often order for several stores at once, each with its own credit limit and pricing, and they need to know what's really in stock. The distributor needs those orders in the ERP without anyone re-keying them, and a sales and marketing team that can feature products and run sales on its own.</p>
     <div class="grid">
-      <a class="card" href="/"><h3>Fast multi-store ordering</h3><p>Tick the stores you're ordering for and type case counts right on the product. Every size and every store sits on one grid, in one shared cart.</p><span class="go">Open the buyer portal &rarr;</span></a>
+      <a class="card" href="/"><h3>Fast multi-store ordering</h3><p>Tick the stores you're ordering for and type case counts right on the product. Every size and every store sits on one grid, in one shared cart. Chain buyers can upload a spreadsheet instead.</p><span class="go">Open the buyer portal &rarr;</span></a>
       <a class="card" href="/orders"><h3>Straight into the ERP</h3><p>Submitting creates one sales order per store in Microsoft D365. The back office tracks each one and pulls out the few that need a person.</p><span class="go">Open Orders &rarr;</span></a>
       <a class="card" href="/merchandising#collections"><h3>Merchandising without dev tickets</h3><p>Shopify-style collections, tags and sale prices that drive the home page, filters and sale badges everywhere.</p><span class="go">Open Collections &rarr;</span></a>
       <a class="card" href="/catalogue"><h3>A catalogue that runs itself</h3><p>Products come from the master catalogue and go live when the warehouse receives them. Nobody publishes or archives by hand.</p><span class="go">Open Catalogue &rarr;</span></a>
+    </div>
+  </div></section>
+  <section class="blk"><div class="wrap">
+    <h2>Where the design came from</h2>
+    <p class="sub">Research and feedback set the direction. AI made it fast to turn into something people could click.</p>
+    <div class="grid3">
+      <div class="card"><p class="stat">42 stores</p><h3>Buyer research</h3><p>Surveyed retail buyers representing 42 stores (NPS 37.5) and read through past complaints. Finding products, seeing what's on sale and trusting product details came up most.</p></div>
+      <div class="card"><p class="stat">Iterated</p><h3>Feedback loops</h3><p>Ran working sessions with internal teams to whiteboard common themes into requirements, then took each iteration to top buyers for feedback.</p></div>
+      <div class="card"><p class="stat">Built with AI</p><h3>Prototyped with Claude</h3><p>Vibe-coded from my own requirements and research, with Claude as the build partner. <a href="https://github.com/Tones01/wholesale-portal-prototype" target="_blank" rel="noopener">See the code</a>.</p></div>
     </div>
   </div></section>
   <section class="blk"><div class="wrap">
@@ -144,9 +169,10 @@
       <div class="card"><h3>Buyer side</h3>
         <ol class="tour">
           <li><span><b>Sign in.</b> Or apply as a new retailer.</span></li>
-          <li><span><b>Home.</b> Pick your stores and type case counts on a product card.</span></li>
-          <li><span><b>Flower.</b> Every size for every store in one grid.</span></li>
+          <li><span><b>Home.</b> Pick your stores and type case counts on a product card. Your regulars and favourites sit right there.</span></li>
+          <li><span><b>Flower.</b> Every size for every store in one grid. Tap the heart to save a favourite.</span></li>
           <li><span><b>Product.</b> A supplier-funded sale, then submit as one order per store.</span></li>
+          <li><span><b>Spreadsheet.</b> Upload an order sheet. The portal checks stock and prices before anything reaches the cart.</span></li>
           <li><span><b>Account.</b> Balances, invoices and deliveries per store, and your rep.</span></li>
         </ol>
         <button type="button" class="btn pri sm" onclick="window.ofStartTour && ofStartTour('buyer')">Start the buyer tour &rarr;</button>
@@ -168,10 +194,11 @@
     <p class="sub">The calls that shaped the product.</p>
     <ul class="dec">
       <li><b>Multi-store first.</b> Chain buyers order for several stores at once, so pricing, quantities, invoices and notices all work per store or rolled up. Submitting creates one order per store, which matches how the warehouse ships.</li>
-      <li><b>One way to order, everywhere.</b> The same size-by-store grid appears on the home page, the category page and the product page, so there's one thing to learn.</li>
+      <li><b>One grid, everywhere.</b> The same size-by-store grid appears on the home page, the category page and the product page, so there's one thing to learn. A spreadsheet upload lands in that same cart.</li>
       <li><b>The ERP stays the system of record.</b> Orders, prices and stock live in D365. The portal never asks anyone to re-key or publish anything by hand.</li>
+      <li><b>Excel is a way in, not a way around.</b> Chain buyers already plan in spreadsheets, so they can download a priced order sheet, fill it in and upload it. The portal checks it against live stock and prices and puts it in the same cart, so it still lands in the ERP as one order per store.</li>
       <li><b>Merchandising without dev tickets.</b> The team sets collections, tags and sales, and the buyer side updates on its own.</li>
-      <li><b>Desktop first, phone friendly.</b> Big multi-store orders happen at a desk, so it's built for dense ordering on a laptop, and it still works on a phone.</li>
+      <li><b>Desktop first.</b> Big multi-store orders happen at a desk, so it's built for dense ordering on a laptop.</li>
     </ul>
   </div></section>
 </main>
