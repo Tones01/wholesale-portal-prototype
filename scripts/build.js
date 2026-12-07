@@ -11,6 +11,7 @@ for(const f of jsx) fs.writeFileSync(OUT+'/'+f.replace(/\.jsx$/,'.js'),tx(fs.rea
 const pages=fs.readdirSync(SRC).filter(f=>f.endsWith('.html')&&f!=='index.html');
 for(const p of pages){
   let h=fs.readFileSync(SRC+'/'+p,'utf8');
+  if(p==='resume.html'){fs.writeFileSync(OUT+'/'+p,h);continue;} // plain page: no demo bar, age gate or prototype nav
   h=h.replace(/<script src="https:\/\/unpkg\.com\/react@[^"]*"[^>]*><\/script>/,'<script src="vendor/react.production.min.js"></script>');
   h=h.replace(/<script src="https:\/\/unpkg\.com\/react-dom@[^"]*"[^>]*><\/script>/,'<script src="vendor/react-dom.production.min.js"></script>');
   h=h.replace(/\s*<script src="https:\/\/unpkg\.com\/@babel[^"]*"[^>]*><\/script>/,'');

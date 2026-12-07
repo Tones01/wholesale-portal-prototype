@@ -65,6 +65,19 @@
   ul.dec b { display: block; color: var(--forest); font-size: 15.5px; margin-bottom: 3px; }
   .done { display: none; margin: 0 0 20px; padding: 14px 18px; border-radius: 12px; background: #E3F1E7; color: #1F6B3A; font-weight: 600; }
   :target.done, .done.show { display: block; }
+  .who { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 14.5px; color: var(--text-body); }
+  .who strong { color: var(--forest); font-weight: 600; margin-right: 4px; }
+  .chip { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--white); border: 1px solid var(--ivory-300); color: var(--forest); font-size: 13.5px; font-weight: 600; text-decoration: none; }
+  .chip:hover { border-color: var(--forest); }
+  .chip.dark { background: var(--forest); border-color: var(--forest); color: var(--ivory); }
+  .note { margin-top: 10px; font-size: 13.5px; color: var(--text-muted); max-width: 70ch; line-height: 1.5; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+  .stat { font-size: 30px; font-weight: 300; letter-spacing: -.02em; color: var(--forest); margin: 0 0 6px; }
+  .about { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .about p { font-size: 16px; line-height: 1.6; margin: 0 0 14px; max-width: 62ch; }
+  .about ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .about li { background: var(--white); border: 1px solid var(--ivory-300); border-radius: 12px; padding: 12px 14px; font-size: 14.5px; line-height: 1.45; }
+  .about li b { color: var(--forest); }
   footer { padding: 32px 0 90px; font-size: 13px; color: var(--text-muted); border-top: 1px solid var(--ivory-300); }
   @media (max-width: 760px) {
     .wrap { padding: 0 18px; }
@@ -74,6 +87,7 @@
     .flowrow .arrow { transform: rotate(90deg); height: 24px; }
     .btn { width: 100%; justify-content: center; }
     .doors { grid-template-columns: 1fr; }
+    .grid3, .about { grid-template-columns: 1fr; }
   }
 </style>
 <link rel="stylesheet" href="/responsive.css">
@@ -87,7 +101,13 @@
     <div class="eb">Portfolio prototype · sample data</div>
     <h1>A wholesale ordering portal, and the back office that runs it</h1>
     <p class="lede">An interactive prototype for a cannabis wholesale distributor serving licensed retailers in Saskatchewan and Manitoba. Buyers order for several stores at once. Orders go straight into the ERP. The team runs merchandising without a developer.</p>
-    <div class="by">Designed by Ethan Tonnies · Products, retailers and people are fictional</div>
+    <div class="who"><strong>Designed and built by Ethan Tonnies</strong>
+      <a class="chip dark" href="resume.html">Resume</a>
+      <a class="chip" href="https://www.linkedin.com/in/ethan-tonnies-133630196/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="chip" href="https://github.com/Tones01/wholesale-portal-prototype" target="_blank" rel="noopener">Code on GitHub</a>
+      <a class="chip" href="mailto:ethan.tonnies@gmail.com">Email</a>
+    </div>
+    <p class="note">A personal concept prototype, built on my own time and shaped by buyer research from my day job. It is not Open Fields' production portal. Products, retailers and people are fictional.</p>
     <div class="doors">
       <button type="button" class="door" onclick="window.ofStartTour && ofStartTour('buyer')">
         <span class="eb">Buyer side · 5 steps</span>
@@ -110,6 +130,15 @@
       <a class="card" href="/orders"><h3>Straight into the ERP</h3><p>Submitting creates one sales order per store in Microsoft D365. The back office tracks each one and pulls out the few that need a person.</p><span class="go">Open Orders &rarr;</span></a>
       <a class="card" href="/merchandising#collections"><h3>Merchandising without dev tickets</h3><p>Shopify-style collections, tags and sale prices that drive the home page, filters and sale badges everywhere.</p><span class="go">Open Collections &rarr;</span></a>
       <a class="card" href="/catalogue"><h3>A catalogue that runs itself</h3><p>Products come from the master catalogue and go live when the warehouse receives them. Nobody publishes or archives by hand.</p><span class="go">Open Catalogue &rarr;</span></a>
+    </div>
+  </div></section>
+  <section class="blk"><div class="wrap">
+    <h2>Where the design came from</h2>
+    <p class="sub">Research and feedback set the direction. AI made it fast to turn into something people could click.</p>
+    <div class="grid3">
+      <div class="card"><p class="stat">42 stores</p><h3>Buyer research</h3><p>Surveyed retail buyers representing 42 stores (NPS 37.5) and read through past complaints. Finding products, seeing what's on sale and trusting product details came up most.</p></div>
+      <div class="card"><p class="stat">Iterated</p><h3>Feedback loops</h3><p>Ran working sessions with internal teams to whiteboard common themes into requirements, then took each iteration to top buyers for feedback.</p></div>
+      <div class="card"><p class="stat">Built with AI</p><h3>Prototyped with Claude</h3><p>Vibe-coded from my own requirements and research, with Claude as the build partner. <a href="https://github.com/Tones01/wholesale-portal-prototype" target="_blank" rel="noopener">See the code</a>.</p></div>
     </div>
   </div></section>
   <section class="blk"><div class="wrap">
@@ -173,6 +202,27 @@
       <li><b>Merchandising without dev tickets.</b> The team sets collections, tags and sales, and the buyer side updates on its own.</li>
       <li><b>Desktop first, phone friendly.</b> Big multi-store orders happen at a desk, so it's built for dense ordering on a laptop, and it still works on a phone.</li>
     </ul>
+  </div></section>
+  <section class="blk" id="about"><div class="wrap">
+    <h2>About me</h2>
+    <p class="sub">Ethan Tonnies · Saskatoon, SK</p>
+    <div class="about">
+      <div>
+        <p>I design and prototype the workflows behind a wholesale business, from purchasing and the warehouse to the retail buyers who order. Today I run marketing, ERP data and technology projects at a cannabis distributor serving retailers in Saskatchewan and Manitoba.</p>
+        <p>I start with the people using the system, turn what I hear into requirements, and build working prototypes with AI so teams can react to something real instead of a document.</p>
+        <div class="who" style="margin-top:6px">
+          <a class="chip dark" href="resume.html">View resume</a>
+          <a class="chip" href="https://www.linkedin.com/in/ethan-tonnies-133630196/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="chip" href="https://github.com/Tones01" target="_blank" rel="noopener">GitHub</a>
+          <a class="chip" href="mailto:ethan.tonnies@gmail.com">ethan.tonnies@gmail.com</a>
+        </div>
+      </div>
+      <ul>
+        <li><b>62% to 94%</b> product data accuracy after leading the move to lot-level data in Microsoft Dynamics 365</li>
+        <li><b>About 14 hours a week</b> of manual reporting automated with Power Query, Power Automate and AI-assisted builds</li>
+        <li><b>150 attendees</b> at the annual trade show I created, including about 75 of Saskatchewan's roughly 200 retailers</li>
+      </ul>
+    </div>
   </div></section>
 </main>
 <footer><div class="wrap">Interactive prototype built as a static site. Sample data is saved in your browser only. Use <b>Prototype screens</b> (bottom left) to jump anywhere, or <b>Reset demo data</b> to start fresh. Not a live ordering site, and no orders are placed.</div></footer>
