@@ -606,7 +606,7 @@ function SheetOrder({ onCart }) {
   const [stores] = useOfStores();
   const fileRef = React.useRef(null), boxRef = React.useRef(null);
   const reset = () => { setRes(null); setErr(''); setAdded(null); setFileName(''); };
-  React.useEffect(() => { const h = () => { reset(); setOpen(true); }; window.addEventListener(OF_SHEET_EVENT, h); return () => window.removeEventListener(OF_SHEET_EVENT, h); }, []);
+  React.useEffect(() => { const h = () => { reset(); setOpen(true); }; window.addEventListener(OF_SHEET_EVENT, h); const hc = () => { if (location.hash === '#sheet') h(); }; window.addEventListener('hashchange', hc); if (location.hash === '#sheet') setTimeout(h, 300); return () => { window.removeEventListener(OF_SHEET_EVENT, h); window.removeEventListener('hashchange', hc); }; }, []);
   React.useEffect(() => {
     if (!open) return;
     const k = e => { if (e.key === 'Escape') setOpen(false); };

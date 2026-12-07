@@ -281,7 +281,9 @@ function ProductCardV2({ p, density }) {
       React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8 } },
         React.createElement('div', { className: 'of-eyebrow', style: { fontSize: 11 } }, p.brand),
         React.createElement('span', { style: { fontSize: 11, color: 'var(--text-caption)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, m.sku)),
-      React.createElement('div', { style: { fontWeight: 500, fontSize: 16, lineHeight: 1.2, color: 'var(--forest)', letterSpacing: '-0.01em' } }, p.name),
+      React.createElement('div', { style: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 } },
+        React.createElement('div', { style: { fontWeight: 500, fontSize: 16, lineHeight: 1.2, color: 'var(--forest)', letterSpacing: '-0.01em' } }, p.name),
+        m.id.indexOf('lp-') !== 0 && React.createElement(FavHeart, { id: m.id, name: p.name, size: 30, style: { marginTop: -4 } })),
       React.createElement('div', { style: { fontSize: 12.5, color: 'var(--text-muted)', display: 'flex', gap: '2px 8px', flexWrap: 'wrap', lineHeight: 1.5, whiteSpace: 'nowrap' } },
         [(CAT_META[p.cat] || {}).label || p.cat, p.strain, 'THC ' + p.thc].concat(m.vs.length > 1 ? [] : [v.size]).map((t, i) => React.createElement(React.Fragment, { key: i }, i > 0 && React.createElement('span', { style: { color: 'var(--ivory-300)' } }, '·'), React.createElement('span', null, t)))),
       m.vs.length > 1 && React.createElement('div', { role: 'group', 'aria-label': 'Size', style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 } },
@@ -328,6 +330,21 @@ function OrderingFor() {
         ids.length === 1 ? 'Every product shows one box for this store.' : 'Every product shows a box for each ticked store.', ' Type a case count and it goes straight to your cart.')));
 }
 
+// Products the buyer saved with the heart. Same cards as every other rail, so ordering works the same way.
+function favCard(f) {
+  const lp = (window.PRODUCTS || []).find(p => p.name === f.name);
+  if (lp) return lp;
+  const v = f.variants[0], eff = (v.your !== '' && !isNaN(Number(v.your))) ? Number(v.your) : Number(v.reg);
+  return { brand: f.producer, name: f.name, cat: 'Flower', strain: f.type, thc: f.thc, size: v.size, caseSize: v.cs + ' / case', casePrice: Math.round(eff * v.cs * 100) / 100, unit: eff, tag: null, stock: v.stock <= 8 ? 'Low \u00b7 ' + v.stock + ' cs' : 'In stock' };
+}
+function FavouritesRail({ cols, density }) {
+  const [favs] = useOfFavs();
+  const items = favs.map(id => (window.FLOWER_SEED || []).find(f => f.id === id)).filter(Boolean).map(favCard);
+  if (!items.length) return React.createElement('section', { id: 'favourites', style: { maxWidth: 1240, margin: '0 auto', padding: '0 32px 64px', scrollMarginTop: 96 } },
+    React.createElement(RailHeadV2, { eyebrow: 'Saved with the heart', title: 'Your favourites' }),
+    React.createElement('p', { style: { fontSize: 14, color: 'var(--text-muted)', margin: 0 } }, 'Tap the heart on any product and it shows up here, ready to order.'));
+  return React.createElement(Rail, { id: 'favourites', eyebrow: 'Saved with the heart', title: 'Your favourites', count: items.length + ' SKUs', href: 'Account.html#planner', items, cols, density });
+}
 function Rail({ id, eyebrow, title, count, items, cols, density, href }) {
   const fit = useCols(cols, density === 'compact' ? 340 : 240);
   const n = density === 'compact' ? Math.max(2, Math.min(fit, cols - 1)) : fit;
@@ -365,6 +382,7 @@ function App() {
       React.createElement(CollectionsBand, null),
       React.createElement(OrderingFor, null),
       React.createElement(Rail, { id: 'reorder', eyebrow: 'Based on your last six orders', title: 'Reorder your regulars', count: '48 SKUs', items: PRODUCTS.slice(0, 4), cols, density }),
+      React.createElement(FavouritesRail, { cols, density }),
       homeRails[0] && React.createElement(Rail, { key: homeRails[0].id, id: homeRails[0].id, eyebrow: homeRails[0].eyebrow, title: homeRails[0].title, count: homeRails[0].items.length + ' SKUs', href: homeRails[0].href, items: homeRails[0].items, cols, density }),
       React.createElement(ProducerGrid, null),
       React.createElement(PromoBanner, { accent }),

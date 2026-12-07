@@ -106,9 +106,9 @@
     <p class="note">A personal concept prototype, built on my own time and shaped by buyer research from my day job. It is not Open Fields' production portal. Products, retailers and people are fictional.</p>
     <div class="doors">
       <button type="button" class="door" onclick="window.ofStartTour && ofStartTour('buyer')">
-        <span class="eb">Buyer side · 5 steps</span>
+        <span class="eb">Buyer side · 6 steps</span>
         <span class="door-t">See it as a buyer &rarr;</span>
-        <span class="door-p">You run three cannabis stores. Sign in, order for all of them at once, submit, and check your account.</span>
+        <span class="door-p">You run three cannabis stores. Sign in, order for all of them at once, try a spreadsheet upload, and check your account.</span>
       </button>
       <button type="button" class="door" onclick="window.ofStartTour && ofStartTour('team')">
         <span class="eb">Team side · 5 steps</span>
@@ -116,13 +116,13 @@
         <span class="door-p">You work at the distributor. Track orders from the ERP, run merchandising and sales, and approve new retailers.</span>
       </button>
     </div>
-    <div class="alt"><a href="#" onclick="window.ofStartTour && ofStartTour('full'); return false;">Or take the full 8-step tour through both sides</a><span>·</span><a href="/">Explore on my own</a></div>
+    <div class="alt"><a href="#" onclick="window.ofStartTour && ofStartTour('full'); return false;">Or take the full 9-step tour through both sides</a><span>·</span><a href="/">Explore on my own</a></div>
   </div>
   <section class="blk"><div class="wrap">
     <h2>The problem</h2>
     <p class="sub">Retail buyers often order for several stores at once, each with its own credit limit and pricing, and they need to know what's really in stock. The distributor needs those orders in the ERP without anyone re-keying them, and a sales and marketing team that can feature products and run sales on its own.</p>
     <div class="grid">
-      <a class="card" href="/"><h3>Fast multi-store ordering</h3><p>Tick the stores you're ordering for and type case counts right on the product. Every size and every store sits on one grid, in one shared cart.</p><span class="go">Open the buyer portal &rarr;</span></a>
+      <a class="card" href="/"><h3>Fast multi-store ordering</h3><p>Tick the stores you're ordering for and type case counts right on the product. Every size and every store sits on one grid, in one shared cart. Chain buyers can upload a spreadsheet instead.</p><span class="go">Open the buyer portal &rarr;</span></a>
       <a class="card" href="/orders"><h3>Straight into the ERP</h3><p>Submitting creates one sales order per store in Microsoft D365. The back office tracks each one and pulls out the few that need a person.</p><span class="go">Open Orders &rarr;</span></a>
       <a class="card" href="/merchandising#collections"><h3>Merchandising without dev tickets</h3><p>Shopify-style collections, tags and sale prices that drive the home page, filters and sale badges everywhere.</p><span class="go">Open Collections &rarr;</span></a>
       <a class="card" href="/catalogue"><h3>A catalogue that runs itself</h3><p>Products come from the master catalogue and go live when the warehouse receives them. Nobody publishes or archives by hand.</p><span class="go">Open Catalogue &rarr;</span></a>
@@ -169,9 +169,10 @@
       <div class="card"><h3>Buyer side</h3>
         <ol class="tour">
           <li><span><b>Sign in.</b> Or apply as a new retailer.</span></li>
-          <li><span><b>Home.</b> Pick your stores and type case counts on a product card.</span></li>
-          <li><span><b>Flower.</b> Every size for every store in one grid.</span></li>
+          <li><span><b>Home.</b> Pick your stores and type case counts on a product card. Your regulars and favourites sit right there.</span></li>
+          <li><span><b>Flower.</b> Every size for every store in one grid. Tap the heart to save a favourite.</span></li>
           <li><span><b>Product.</b> A supplier-funded sale, then submit as one order per store.</span></li>
+          <li><span><b>Spreadsheet.</b> Upload an order sheet. The portal checks stock and prices before anything reaches the cart.</span></li>
           <li><span><b>Account.</b> Balances, invoices and deliveries per store, and your rep.</span></li>
         </ol>
         <button type="button" class="btn pri sm" onclick="window.ofStartTour && ofStartTour('buyer')">Start the buyer tour &rarr;</button>
@@ -193,7 +194,7 @@
     <p class="sub">The calls that shaped the product.</p>
     <ul class="dec">
       <li><b>Multi-store first.</b> Chain buyers order for several stores at once, so pricing, quantities, invoices and notices all work per store or rolled up. Submitting creates one order per store, which matches how the warehouse ships.</li>
-      <li><b>One way to order, everywhere.</b> The same size-by-store grid appears on the home page, the category page and the product page, so there's one thing to learn.</li>
+      <li><b>One grid, everywhere.</b> The same size-by-store grid appears on the home page, the category page and the product page, so there's one thing to learn. A spreadsheet upload lands in that same cart.</li>
       <li><b>The ERP stays the system of record.</b> Orders, prices and stock live in D365. The portal never asks anyone to re-key or publish anything by hand.</li>
       <li><b>Excel is a way in, not a way around.</b> Chain buyers already plan in spreadsheets, so they can download a priced order sheet, fill it in and upload it. The portal checks it against live stock and prices and puts it in the same cart, so it still lands in the ERP as one order per store.</li>
       <li><b>Merchandising without dev tickets.</b> The team sets collections, tags and sales, and the buyer side updates on its own.</li>
